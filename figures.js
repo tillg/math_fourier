@@ -241,10 +241,8 @@
   /* ---------- 2. Drei Wellen werden zu einer Kurve ---------- */
 
   function sum(div) {
-    return mount(div, (root, redraw) => {
-      let t = 0.1;
-      const ctl = html('div', 'fig-controls', root);
-      slider(ctl, { label: 'Zeitpunkt', min: 0, max: 1, step: 0.01, value: t, format: (v) => num(v, 2) + ' s', change: (v) => { t = v; redraw(); } });
+    return mount(div, (root) => {
+      const t = 0.1;   // der Zeitpunkt aus dem Rechenbeispiel im Text
       const P = panel(html('div', 'fig-panels', root), 'Drei Wellen und ihre Summe', 'An jedem Zeitpunkt werden die drei Höhen addiert');
       const formula = html('p', 'fig-formula', root);
       return () => {
@@ -259,6 +257,7 @@
           dot(g, X, y - f(t) * k, key ? 6 : 4.5, key ? V.key : V.head, V.bg);
         });
         seconds(g, x0, x1, h - 4);
+        text(g, X, h - 4, num(t, 1), 'fig-strong', 'middle');
         const [a, b, c] = S.WAVES.map((q) => S.wave(q, t)), plus = (v) => (Number(v.toFixed(2)) < 0 ? ' − ' : ' + ') + num(Math.abs(v), 2);
         formula.innerHTML = `${num(a, 2)}${plus(b)}${plus(c)} ≈ <b>${num(S.signal(t), 2)}</b>`;
         P.svg.setAttribute('aria-label', 'Drei Sinuswellen mit 2, 5 und 9 Schwingungen pro Sekunde untereinander, darunter ihre Summe: eine unregelmäßig wackelnde Kurve.');
