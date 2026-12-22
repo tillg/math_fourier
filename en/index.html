@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fourier transform, explained</title>
+<meta name="description" content="The Fourier transform explained for people without a maths degree. With sliders, drawings and Bruno the bear hiking across a wave. Translated from German by an AI.">
+<link rel="alternate" hreflang="de" href="https://tillg.github.io/math_fourier/">
+<link rel="alternate" hreflang="en" href="https://tillg.github.io/math_fourier/en/">
+<link rel="alternate" hreflang="x-default" href="https://tillg.github.io/math_fourier/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&family=Roboto+Mono&display=swap">
+<link rel="stylesheet" href="../green-graphite.css">
+<script src="../gg-lang.js" defer></script>
+<style>
+html { scroll-behavior: smooth; scroll-padding-top: 12px }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+.gg-main section { padding-top: var(--gg-space-6) }
+.gg-main section + section { border-top: 1px solid var(--gg-hairline); margin-top: var(--gg-space-7) }
+.gg-column { max-width: 960px; min-width: 0 }
+.plot { margin: var(--gg-space-5) 0; min-width: 0 }
+.formel { font: 500 clamp(17px, 4.6vw, 22px)/1.9 var(--gg-font-heading); color: var(--gg-heading); margin: var(--gg-space-4) 0 var(--gg-space-5) }
+.formel b { color: var(--gg-accent); font-weight: 600 }
+math { font-family: inherit }
+.formel sup { font-size: .65em; line-height: 0 }
+mfrac { padding: 0 .1em }
+.nw { white-space: nowrap }
+.brand { display: block; padding: 4px 12px 8px; color: var(--gg-sidebar-text-2); font: 500 16px var(--gg-font-heading) }
+.quellen { font-size: 14px }
+.tabelle { border-collapse: collapse; margin: 0 0 var(--gg-space-4); font-variant-numeric: tabular-nums }
+.tabelle th, .tabelle td { padding: 8px 24px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gg-hairline) }
+.tabelle th { color: var(--gg-heading); font-weight: 600 }
+@media (max-width: 860px) {
+  .gg-sidebar nav:not(.gg-lang) { display: flex; overflow-x: auto; gap: 2px }
+  .gg-sidebar .gg-nav-item { flex: none; height: 40px }
+  .brand { display: none }
+  .gg-sidebar .gg-lang { margin: 0 0 8px }
+  .tabelle th, .tabelle td { padding-right: 14px }
+}
+.ki-hinweis { padding: 10px 16px; background: #B42318; color: #FFFFFF; text-align: center; font: 600 15px/1.5 var(--gg-font-body) }
+.gg .ki-hinweis { max-width: none; margin: 0 }
+.gg .ki-hinweis a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
+.gg .ki-hinweis a:focus-visible { outline-color: currentColor }
+</style>
+</head>
+<body class="gg">
+<p class="ki-hinweis">This page was translated from German by an AI. <a href="../index.html" hreflang="de">Read the original</a></p>
+<div class="gg-page">
+<aside class="gg-sidebar">
+  <span class="brand">Fourier transform</span>
+  <nav class="gg-lang" aria-label="Language"><div class="gg-lang-row">
+    <a href="../index.html" lang="de" hreflang="de" data-hint="Diese Seite gibt es auch auf Deutsch" data-close="Schließen">Deutsch</a>
+    <a href="index.html" lang="en" hreflang="en" aria-current="page">English</a>
+  </div></nav>
+  <nav aria-label="Sections">
+    <a class="gg-nav-item" href="#start">Start</a>
+    <a class="gg-nav-item" href="#welle">1. One wave</a>
+    <a class="gg-nav-item" href="#summe">2. The mixture</a>
+    <a class="gg-nav-item" href="#test">3. The test</a>
+    <a class="gg-nav-item" href="#mischung">4. The others</a>
+    <a class="gg-nav-item" href="#verschiebung">5. Two tests</a>
+    <a class="gg-nav-item" href="#wickeln">6. Winding</a>
+    <a class="gg-nav-item" href="#spektrum">7. The spectrum</a>
+    <a class="gg-nav-item" href="#ecken">8. Corners</a>
+    <a class="gg-nav-item" href="#schnell">9. Fast maths</a>
+    <a class="gg-nav-item" href="#alltag">10. Everyday life</a>
+  </nav>
+</aside>
+<main class="gg-main">
+<div class="gg-column">
+
+<section id="start">
+  <h1 class="gg-display">The Fourier transform</h1>
+  <p class="gg-lead">Out of a jumble of vibrations, it finds the single waves hidden inside. Here you can see step by step how that works.</p>
+  <div class="plot" id="bruno"></div>
+  <p>Bruno is hiking across an irregular curve. Behind him are three very simple waves. Add them up and you get exactly his path. By the end of this page you will know how to recover the three waves from the path alone.</p>
+</section>
+
+<section id="welle">
+  <h2>1. One wave and its three settings</h2>
+  <p>A sound is air moving back and forth. Many thousands of times per second, a microphone measures how far the air has moved and writes down a number each time. Plot these numbers one after the other and you get a curve.</p>
+  <p>For the simplest sound there is, that curve is a <strong>sine wave</strong>. You know it from school. It has exactly three settings:</p>
+  <ul>
+    <li>The <strong>height</strong> says how far the wave swings. For a sound, that is the loudness. The technical term is amplitude.</li>
+    <li>The <strong>frequency</strong> says how often the wave swings per second. For a sound, that is the pitch. It is measured in hertz, or Hz for short. 5 Hz means five oscillations per second.</li>
+    <li>The <strong>shift</strong> says at which point of its oscillation the wave starts. One full oscillation is 360°, like one lap around a circle. The technical term is phase.</li>
+  </ul>
+  <div class="plot" id="fig-welle"></div>
+  <p>There is nothing else to set on a sine wave. If you know these three numbers, you know the whole wave.</p>
+</section>
+
+<section id="summe">
+  <h2>2. Three waves become one curve</h2>
+  <p>In real life there is rarely just one wave. When several sounds play at once, the microphone still receives only a single curve: the sum. Our example is made of three waves. You could not hear oscillations this slow, but they are easy to draw:</p>
+  <table class="tabelle">
+    <thead><tr><th scope="col">Frequency</th><th scope="col">Height</th><th scope="col">Shift</th></tr></thead>
+    <tbody>
+      <tr><td>2 Hz</td><td>1</td><td>0°</td></tr>
+      <tr><td>5 Hz</td><td>0.6</td><td>60°</td></tr>
+      <tr><td>9 Hz</td><td>0.35</td><td>120°</td></tr>
+    </tbody>
+  </table>
+  <p>Adding them up is easy. Pick a moment, read off the three heights and add them. At 0.1 seconds they are 0.95 and −0.52 and 0.35, which makes 0.78 in total:</p>
+  <div class="plot" id="fig-summe"></div>
+  <div class="gg-callout gg-callout--tip">
+    <strong>Why is the shift measured in degrees?</strong>
+    <p>Imagine a cabin on a Ferris wheel that turns at a steady speed. If you write down how high it is above or below the centre of the wheel, you get exactly a sine wave. One turn of the wheel is one oscillation of the wave, and one turn has 360°.</p>
+    <p>The shift says where the cabin is at the start. At 0° it is level with the centre and on its way up, at 90° it is at the very top. Our 5 Hz wave starts at 60°, so it already has a sixth of a turn behind it.</p>
+    <p>Seconds would work too, but they would be impractical: a sixth of a turn takes less time on a fast wave than on a slow one. In degrees it is always 60°.</p>
+  </div>
+  <p>And now the other way round. Imagine you know <strong>only the green curve</strong>. Which waves are in it? You cannot tell with the naked eye. This is exactly the problem the Fourier transform solves.</p>
+</section>
+
+<section id="test">
+  <h2>3. The test: is this frequency in there?</h2>
+  <p>The idea is not to find out everything at once. We ask one question after another: Is there a 1 Hz wave in it? Is there a 2 Hz wave in it? And so on. For each question we need a test, and it has three steps:</p>
+  <ol>
+    <li>Take a <strong>test wave</strong> with the frequency you are looking for and a height of 1.</li>
+    <li>At every moment, <strong>multiply</strong> the height of the curve by the height of the test wave.</li>
+    <li>Take the <strong>average</strong> of all the results.</li>
+  </ol>
+  <p>Why does that tell us anything? Let us try it on a single wave first. It has 5 Hz and a height of 1:</p>
+  <div class="plot" id="fig-test"></div>
+  <p><strong>Test with 5 Hz:</strong> Both waves move in step. At a peak you calculate 1 · 1 = 1. In a trough you calculate (−1) · (−1), and that is also 1, because minus times minus is plus. The product is never negative, so something is left over in the average.</p>
+  <p><strong>Test with 3 Hz:</strong> The waves drift apart. Sometimes peak meets peak, sometimes peak meets trough. Over the whole second there is as much green as grey, and the average is zero.</p>
+  <p>Even at the matching frequency the product goes up and down, between 0 and 1. On average it is ½. That is why we double the result at the end. Then we get the height of the wave directly, which is 1 here.</p>
+  <p>Other frequencies give exactly zero because only whole oscillations fit into our second. <a href="#alltag">Chapter 10</a> tells you what happens otherwise.</p>
+</section>
+
+<section id="mischung">
+  <h2>4. Don’t the other waves get in the way?</h2>
+  <p>Our curve contains three waves at the same time. In some places the other waves even pull the product below zero. Why does the test work anyway?</p>
+  <p>Because you can take it apart. The curve is a sum, and you multiply a sum by multiplying each part separately:</p>
+  <div class="formel">(<span class="nw">2 Hz wave</span> + <span class="nw">5 Hz wave</span> + <span class="nw">9 Hz wave</span>) · test<br>= <span class="nw">2 Hz wave · test</span> + <span class="nw">5 Hz wave · test</span> + <span class="nw">9 Hz wave · test</span></div>
+  <p>So the test of the whole curve consists of three small tests that do not affect each other. And we already know those from chapter 3: only the matching frequency contributes something, all the others give zero.</p>
+  <div class="plot" id="fig-mischung"></div>
+  <p>Look at the running sum at the bottom. In the test with 2 Hz it does wobble, because the other waves push it back and forth. But it keeps climbing and arrives at 1. In the test with 3 Hz it goes down as much as it goes up, and it ends at zero again.</p>
+  <p>So the test has read this out of the jumble: there is a wave with 2 Hz and a height of 1 in it. There is no wave with 3 Hz.</p>
+</section>
+
+<section id="verschiebung">
+  <h2>5. Two tests and one arrow</h2>
+  <p>Let us test the same curve with 5 Hz. We know that it contains a 5 Hz wave with a height of 0.6. But the test gives only <strong>0.3</strong>. At 9 Hz we even get something negative, namely −0.175 instead of 0.35. What went wrong?</p>
+  <p>The shift is to blame. Our test wave starts at 0°, but the 5 Hz wave in the curve starts at 60°. They are equally fast, but they do not move in step. It is worst at 90°: then the peaks of one wave sit exactly on the zeros of the other. The test says zero even though the wave is there.</p>
+  <p>The solution is a second test, this time with a <strong>cosine wave</strong>. That is simply a sine wave shifted by 90°. What one test misses, the other one finds. Try it out:</p>
+  <div class="plot" id="fig-verschiebung"></div>
+  <p>The two results belong together. Go to the right by the sine test and up by the cosine test, and you get an <strong>arrow</strong>. As you change the shift, it turns in a circle, but <strong>its length does not change</strong>.</p>
+  <p>You calculate the length with the Pythagorean theorem. At a shift of 60° the tests give 0.30 and 0.52:</p>
+  <div class="formel">√(0.30<sup>2</sup> + 0.52<sup>2</sup>) ≈ <b>0.6</b></div>
+  <p>There is the correct height. And the arrow tells us even more: it points towards 60°, and that is exactly the shift. So for every frequency the arrow tells us both:</p>
+  <ul>
+    <li>Its <strong>length</strong> is the height of the wave.</li>
+    <li>Its <strong>direction</strong> is the shift of the wave.</li>
+  </ul>
+  <p>Now we have all three settings from chapter 1. After all, we chose the frequency ourselves.</p>
+</section>
+
+<section id="wickeln">
+  <h2>6. The same thing as a picture: winding</h2>
+  <p>You can picture both tests together as a single movement. Take the curve and wind it around a point, like wool around a spool.</p>
+  <p>A pointer turns clockwise at a steady speed, for example three times per second. At every moment you put a dot on the pointer, as far from the middle as the curve is high right then. If the height is negative, the dot goes on the opposite side.</p>
+  <p>Now we look for the <strong>centre of mass</strong> of this shape. That is the average of all the dots. If the shape were made of wire, you could balance it on a needle there.</p>
+  <div class="plot" id="fig-wickeln"></div>
+  <p>At most speeds the curve spreads evenly around the middle, and the centre of mass stays in the middle. But if the pointer turns exactly as fast as one of the waves oscillates, the peaks of that wave land on the same side with every turn. The shape becomes lopsided and the centre of mass moves to one side. Set it to 2, 5 and 9 and you will see it.</p>
+  <p>This is not a new trick but the same calculation as in chapter 5. How far to the right a dot on the pointer lies is the height of the curve times sine. How far up it lies is the height times cosine. The average of that is the centre of mass. Double its distance from the middle and you have our arrow again.</p>
+  <h3>For everyone who wants to know exactly</h3>
+  <p>In books, the Fourier transform for N samples looks like this:</p>
+  <div class="formel"><math displaystyle="true"><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>x</mi><mi>n</mi></msub><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>π</mi><mi>i</mi><mo>·</mo><mi>k</mi><mi>n</mi><mo>/</mo><mi>N</mi></mrow></msup></math></div>
+  <p>It looks wild, but you already know everything in it:</p>
+  <table class="tabelle">
+    <tr><th scope="row">x<sub>n</sub></th><td>Sample number n, in other words the height of the curve at that moment.</td></tr>
+    <tr><th scope="row">e<sup>…</sup></th><td>The turning pointer with length 1. By sample n it has completed the fraction k · n / N of a turn, so k whole turns by the end. 2π stands for one full turn, and the minus means: clockwise.</td></tr>
+    <tr><th scope="row">∑</th><td>Add everything up, from the first sample to the last.</td></tr>
+    <tr><th scope="row">X<sub>k</sub></th><td>The arrow for k turns. It is a complex number, that is, a pair of two numbers.</td></tr>
+  </table>
+  <p>Two small things differ from our version. The formula only takes the sum, so at the end you still have to divide by N and multiply by 2. And its pointer starts on the right instead of at the top. This rotates all the arrows by a quarter turn, but their length stays the same.</p>
+</section>
+
+<section id="spektrum">
+  <h2>7. The spectrum</h2>
+  <p>Now we run the test for every frequency and draw the arrow lengths as bars next to each other. This picture is called the <strong>spectrum</strong>. The wobbly curve turns into three clear bars at 2, 5 and 9 Hz, with heights of 1 and 0.6 and 0.35. That is exactly how we built the curve in chapter 2.</p>
+  <p>Curve and spectrum are two views of the same thing:</p>
+  <ul>
+    <li>The <strong>curve</strong> says how far the swing is at each moment.</li>
+    <li>The <strong>spectrum</strong> says which waves are in it.</li>
+  </ul>
+  <p>Nothing is lost as long as you also remember the directions of the arrows. The way back is then very simple: every arrow stands for one wave. Add them all up and you have the curve again. This is called the <strong>inverse Fourier transform</strong>.</p>
+  <p>The nice thing is that you can change something along the way. Switch off individual waves:</p>
+  <div class="plot" id="fig-spektrum"></div>
+  <p>This is how you remove a hum from a recording, for example. In the curve it is mixed with everything else all the way through. In the spectrum it is a single bar that you simply delete.</p>
+</section>
+
+<section id="ecken">
+  <h2>8. Even corners are made of waves</h2>
+  <p>So far we have taken apart curves that we had built from waves ourselves. In 1807 Joseph Fourier claimed much more: practically <strong>every</strong> curve that repeats can be put together from sine waves. Even one with corners and jumps.</p>
+  <p>Take a square wave that jumps back and forth between 1 and −1. For this curve, the test from the previous chapters gives the following recipe:</p>
+  <div class="formel"><math displaystyle="true"><mfrac><mn>4</mn><mi>π</mi></mfrac></math> · ( sin(x) + <span class="nw"><math displaystyle="true"><mfrac><mn>1</mn><mn>3</mn></mfrac></math> · sin(3x)</span> + <span class="nw"><math displaystyle="true"><mfrac><mn>1</mn><mn>5</mn></mfrac></math> · sin(5x)</span> + <span class="nw"><math displaystyle="true"><mfrac><mn>1</mn><mn>7</mn></mfrac></math> · sin(7x)</span> + … )</div>
+  <p>Each further wave is faster and lower than the one before. Move the slider to the right:</p>
+  <div class="plot" id="fig-ecken"></div>
+  <p>The flat parts get smoother and smoother, and the jumps get steeper and steeper. Only the small spikes right next to the jumps remain. They get narrower but not lower: they always overshoot the target by about 9 percent of the height of the jump. Because they become as narrow as you like, the sum is still right in the end at every point next to the jump.</p>
+  <p>Fourier was not a musician. He wanted to understand how heat spreads through metal. Famous colleagues such as Joseph-Louis Lagrange did not believe him and rejected his work. A few years later he did receive a prize for it after all, and in 1822 his book was published.</p>
+</section>
+
+<section id="schnell">
+  <h2>9. Why it is so fast</h2>
+  <p>Our test is simple but laborious. With 1000 samples we test 1000 frequencies, and each test takes 1000 multiplications. That is one million steps. With twice as many samples it is already four times as much.</p>
+  <p>You can turn this observation around: <strong>half as many samples need only a quarter of the work.</strong> So we split the samples into two halves, taking turns: numbers 0, 2, 4, 6 and so on go into one half, numbers 1, 3, 5, 7 into the other. We wind up each half separately.</p>
+  <p>Then we put the results together. The second half is offset from the first by just one sample. So you only have to rotate its arrow a little and attach it to the other one. That takes hardly any work.</p>
+  <p>And why halve only once? Each half can be halved again, and again, until only single samples are left. This is how the number of steps drops for 1024 samples:</p>
+  <table class="tabelle">
+    <thead><tr><th scope="col">Halved how often?</th><th scope="col">Steps, roughly</th></tr></thead>
+    <tbody>
+      <tr><td>not at all</td><td>1,050,000</td></tr>
+      <tr><td>once</td><td>525,000</td></tr>
+      <tr><td>twice</td><td>264,000</td></tr>
+      <tr><td>ten times, to the very end</td><td>11,000</td></tr>
+    </tbody>
+  </table>
+  <p>This method is called the <strong>fast Fourier transform</strong>, or FFT for short. The result is exactly the same as with the slow method. The longer the recording, the bigger the advantage:</p>
+  <table class="tabelle">
+    <thead><tr><th scope="col">Samples</th><th scope="col">Simple</th><th scope="col">With FFT</th></tr></thead>
+    <tbody>
+      <tr><td>1000</td><td>1 million</td><td>10,000</td></tr>
+      <tr><td>1 million</td><td>1 trillion</td><td>20 million</td></tr>
+      <tr><td>2.6 million (one minute of music)</td><td>7 trillion</td><td>56 million</td></tr>
+    </tbody>
+  </table>
+  <p>James Cooley and John Tukey made the method famous in 1965. Later it turned out that Carl Friedrich Gauss had already had the idea around 1805. At the time he wanted to calculate the orbits of asteroids.</p>
+</section>
+
+<section id="alltag">
+  <h2>10. Fourier in everyday life</h2>
+  <p>The Fourier transform is at work in many things you use every day:</p>
+  <ul>
+    <li><strong>Recognising songs:</strong> Apps like Shazam calculate a spectrum for every short moment. They remember only the strongest spots and compare this pattern with a database.</li>
+    <li><strong>Shrinking pictures and music:</strong> JPEG and MP3 split an image or a sound into waves, using a close relative of the Fourier transform. Whatever you can hardly see or hear is stored more coarsely or left out.</li>
+    <li><strong>Looking inside the body:</strong> An MRI scanner does not measure an image but its spectrum. Only the inverse Fourier transform turns it into the image.</li>
+    <li><strong>Hearing:</strong> Your inner ear sorts sounds by frequency, too. High notes stimulate different places than low ones.</li>
+  </ul>
+  <h3>What to watch out for</h3>
+  <p><strong>Measure often enough.</strong> A computer knows the curve only at the moments when it was measured. If you measure too rarely, a fast wave looks like a slow one:</p>
+  <div class="plot" id="fig-messen"></div>
+  <p>For the same reason, wheels in films sometimes seem to turn backwards. The rule is: measure <strong>more than twice as often</strong> as the fastest wave oscillates. Humans hear up to about 20,000 Hz at most. That is why a CD stores 44,100 samples per second.</p>
+  <p><strong>Measure for long enough.</strong> If the recording lasts one second, we test only whole frequencies: 1 Hz, 2 Hz, 3 Hz. A tone of 5.4 Hz does not fit, because at the end of the second it is in the middle of an oscillation. It then spreads over several bars around 5. If you record ten seconds, you can test in steps of 0.1 Hz, and the tone gets its own bar.</p>
+  <h3>All of it in one sentence</h3>
+  <p>Wind up the curve once at every speed and see where the centre of mass moves: its distance tells you the height of the wave, and its direction tells you the shift.</p>
+  <p class="quellen">Sources and further reading: Kamrun Nahar, “How The Fast Fourier Transform Actually Works” (Towards AI, 2026), Wikipedia on the <a href="https://en.wikipedia.org/wiki/Fourier_transform">Fourier transform</a> and the <a href="https://en.wikipedia.org/wiki/Fast_Fourier_transform">fast Fourier transform</a>.</p>
+  <p class="gg-meta">This page was made with Claude, an AI by Anthropic.</p>
+</section>
+
+</div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../signal.js"></script>
+<script src="../figures.js"></script>
+<script src="../bruno-hero.js"></script>
+<script>
+(function () {
+  // jedes Bild einzeln absichern: ein Fehler darf die anderen nicht mitreißen
+  const run = (id, fn) => {
+    const d = document.getElementById(id);
+    try { fn(d); } catch (e) { console.error(id, e); d.textContent = 'This drawing could not be loaded.'; }
+  };
+  run('bruno', (d) => BrunoHero.mount(d));
+  run('fig-welle', (d) => Figures.wave(d));
+  run('fig-summe', (d) => Figures.sum(d));
+  run('fig-test', (d) => Figures.testPure(d));
+  run('fig-mischung', (d) => Figures.testMix(d));
+  run('fig-verschiebung', (d) => Figures.shift(d));
+  run('fig-wickeln', (d) => Figures.winding(d));
+  run('fig-spektrum', (d) => Figures.spectrum(d));
+  run('fig-ecken', (d) => Figures.square(d));
+  run('fig-messen', (d) => Figures.alias(d));
+})();
+</script>
+</body>
+</html>

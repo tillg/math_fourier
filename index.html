@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Die Fourier-Transformation, erklärt</title>
 <meta name="description" content="Eine deutsche Erklärseite zur Fourier-Transformation für Menschen ohne Mathematikstudium. Mit Reglern, Zeichnungen und dem Bären Bruno, der über eine Welle wandert.">
+<link rel="alternate" hreflang="de" href="https://tillg.github.io/math_fourier/">
+<link rel="alternate" hreflang="en" href="https://tillg.github.io/math_fourier/en/">
+<link rel="alternate" hreflang="x-default" href="https://tillg.github.io/math_fourier/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&family=Roboto+Mono&display=swap">
 <link rel="stylesheet" href="green-graphite.css">
+<script src="gg-lang.js" defer></script>
 <style>
 html { scroll-behavior: smooth; scroll-padding-top: 12px }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
@@ -23,14 +27,14 @@ mfrac { padding: 0 .1em }
 .nw { white-space: nowrap }
 .brand { display: block; padding: 4px 12px 8px; color: var(--gg-sidebar-text-2); font: 500 16px var(--gg-font-heading) }
 .quellen { font-size: 14px }
-.bruno-knopf { margin-top: 8px }
 .tabelle { border-collapse: collapse; margin: 0 0 var(--gg-space-4); font-variant-numeric: tabular-nums }
 .tabelle th, .tabelle td { padding: 8px 24px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gg-hairline) }
 .tabelle th { color: var(--gg-heading); font-weight: 600 }
 @media (max-width: 860px) {
-  .gg-sidebar nav { display: flex; overflow-x: auto; gap: 2px }
+  .gg-sidebar nav:not(.gg-lang) { display: flex; overflow-x: auto; gap: 2px }
   .gg-sidebar .gg-nav-item { flex: none; height: 40px }
   .brand { display: none }
+  .gg-sidebar .gg-lang { margin: 0 0 8px }
   .tabelle th, .tabelle td { padding-right: 14px }
 }
 </style>
@@ -39,6 +43,10 @@ mfrac { padding: 0 .1em }
 <div class="gg-page">
 <aside class="gg-sidebar">
   <span class="brand">Fourier-Transformation</span>
+  <nav class="gg-lang" aria-label="Sprache"><div class="gg-lang-row">
+    <a href="index.html" lang="de" hreflang="de" aria-current="page">Deutsch</a>
+    <a href="en/index.html" lang="en" hreflang="en" data-hint="This page is also available in English" data-close="Close">English</a>
+  </div></nav>
   <nav aria-label="Abschnitte">
     <a class="gg-nav-item" href="#start">Start</a>
     <a class="gg-nav-item" href="#welle">1. Eine Welle</a>
@@ -89,6 +97,12 @@ mfrac { padding: 0 .1em }
   </table>
   <p>Zusammenzählen ist leicht. Nimm einen Zeitpunkt, lies die drei Höhen ab und addiere sie. Bei 0,1 Sekunden sind das 0,95 und −0,52 und 0,35, zusammen also 0,78:</p>
   <div class="plot" id="fig-summe"></div>
+  <div class="gg-callout gg-callout--tip">
+    <strong>Warum misst man die Verschiebung in Grad?</strong>
+    <p>Stell dir eine Gondel am Riesenrad vor, das sich gleichmäßig dreht. Schreibst du auf, wie hoch sie über oder unter der Radmitte ist, bekommst du genau eine Sinuswelle. Eine Runde im Rad ist eine Schwingung der Welle, und eine Runde hat 360°.</p>
+    <p>Die Verschiebung sagt, wo die Gondel am Anfang steht. Bei 0° ist sie auf Höhe der Radmitte und fährt nach oben, bei 90° ist sie ganz oben. Unsere 5-Hz-Welle startet bei 60°, hat also schon eine Sechstelrunde hinter sich.</p>
+    <p>In Sekunden ginge es auch, wäre aber unpraktisch: Eine Sechstelrunde dauert bei einer schnellen Welle kürzer als bei einer langsamen. In Grad ist sie immer 60°.</p>
+  </div>
   <p>Und jetzt andersherum. Stell dir vor, du kennst <strong>nur die grüne Kurve</strong>. Welche Wellen stecken darin? Mit bloßem Auge sieht man das nicht. Genau diese Aufgabe löst die Fourier-Transformation.</p>
 </section>
 

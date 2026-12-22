@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const PI = Math.PI, S = window.Signal;
+  const tr = (de, en) => (document.documentElement.lang === 'en' ? en : de);
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---------- Bruno (aus dem Bruno-Design übernommen, nur die benötigten Teile) ----------
@@ -140,7 +141,7 @@
   }
 
   function mount(div) {
-    const missing = () => { div.textContent = 'Hier würde Bruno in 3D über die Welle wandern. Dein Browser kann das gerade nicht zeichnen.'; };
+    const missing = () => { div.textContent = tr('Hier würde Bruno in 3D über die Welle wandern. Dein Browser kann das gerade nicht zeichnen.', 'Bruno would be hiking across the wave in 3D here. Your browser cannot draw that right now.'); };
     if (!window.THREE) return missing();
     let gl;
     try { gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return missing(); }
@@ -148,7 +149,7 @@
     const canvas = gl.domElement;
     canvas.style.cssText = 'display:block;width:100%';
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Der Bär Bruno wandert mit Rucksack und Stock über eine wellige Kurve. Dahinter stehen die drei einfachen Wellen, aus denen sie besteht.');
+    canvas.setAttribute('aria-label', tr('Der Bär Bruno wandert mit Rucksack und Stock über eine wellige Kurve. Dahinter stehen die drei einfachen Wellen, aus denen sie besteht.', 'Bruno the bear hikes across a wavy curve with a backpack and a stick. Behind it are the three simple waves it is made of.'));
     div.appendChild(canvas);
 
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 200);
@@ -173,7 +174,7 @@
     const bruno = buildBruno(new THREE.Color('#2F6B4F'));
     scene.add(bruno.holder);
 
-    let walked = LEN * 0.56, phase = 0.9, last = 0, frame = 0, paused = false, visible = true;
+    let walked = LEN * 0.56, phase = 0.9, last = 0, frame = 0, visible = true;
 
     function theme() {
       const cs = getComputedStyle(div), c = (n) => new THREE.Color(cs.getPropertyValue('--gg-' + n).trim());
@@ -206,7 +207,7 @@
       run();
     }
     function run() {
-      const go = visible && !paused && !motionQuery.matches;
+      const go = visible && !motionQuery.matches;
       if (go && !frame) frame = requestAnimationFrame(tick);
       if (!go) { cancelAnimationFrame(frame); frame = 0; last = 0; }
     }
@@ -221,14 +222,6 @@
       draw();
     }
 
-    if (!motionQuery.matches) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gg-btn gg-btn--small gg-btn--secondary bruno-knopf';
-      b.textContent = 'Bruno anhalten';
-      b.addEventListener('click', () => { paused = !paused; b.textContent = paused ? 'Bruno weitergehen lassen' : 'Bruno anhalten'; run(); });
-      div.appendChild(b);
-    }
     new ResizeObserver(resize).observe(div);
     new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; run(); }).observe(canvas);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
