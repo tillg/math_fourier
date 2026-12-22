@@ -60,3 +60,5 @@ Auftrag: Die Seite soll `../math_riemann` ähneln, im Bruno Design und inhaltlic
 - **Das Signal ist fest.** Die neun Regler der ersten Version sind weg, jede Zeichnung hat nur noch die Bedienung, die ihren Punkt zeigt.
 - **Nur Grün als Akzent**, die drei Wellen sind beschriftet statt bunt. Dunkelmodus folgt dem System, der Umschalter entfällt.
 - **Der Test aus Kapitel 5 und das Aufwickeln aus Kapitel 6 sind dieselbe Rechnung** und benutzen dieselbe Funktion `Signal.probe`. Der Zeiger startet deshalb oben.
+- **Zweisprachig nach dem Bruno Design:** Deutsch liegt im Hauptordner, Englisch in `en/`, verbunden durch den Sprachschalter in der Seitenleiste. Französisch gibt es bewusst nicht. Nur die englische Fassung trägt den roten Balken, weil nur sie von einer KI übersetzt wurde.
+- **Weniger Bedienung:** Der Knopf „Bruno anhalten“ und der Zeitregler in Kapitel 2 sind entfallen. Bruno steht nur still, wenn das Betriebssystem „Bewegung reduzieren“ meldet.

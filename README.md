@@ -2,7 +2,7 @@
 
 Eine Erklärseite auf Deutsch für neugierige Menschen ohne Mathematikstudium. Wer sie gelesen hat, soll in eigenen Worten sagen können, wie man aus einer wackligen Kurve die Wellen herausliest, aus denen sie besteht. Schwesterseite von [math_riemann](https://github.com/tillg/math_riemann), im selben [Bruno Design](https://tillg.github.io/BrunoDesign/bruno.html).
 
-**→ https://tillg.github.io/math_fourier/** (GitHub Pages, aus `index.html` im Branch `main`)
+**→ https://tillg.github.io/math_fourier/** (GitHub Pages, aus `index.html` im Branch `main`), auf Englisch: https://tillg.github.io/math_fourier/en/
 
 ![Vorschau der Seite](assets/poster-preview.png)
 
@@ -34,16 +34,20 @@ x(t) = 1 · sin(360° · 2 · t) + 0,6 · sin(360° · 5 · t + 60°) + 0,35 · 
 
 ## Dateien
 
-- `index.html`: Text, Aufbau und seitenspezifische Stile
+- `index.html`: Text, Aufbau und seitenspezifische Stile, das deutsche Original
+- `en/index.html`: die englische Fassung, von einer KI übersetzt, mit rotem Hinweisbalken ganz oben
 - `signal.js`: die Mathematik (Signal, Test, Rechteck, Rechenschritte)
-- `figures.js`: zeichnet alle Bilder als SVG, gerechnet aus `signal.js`
+- `figures.js`: zeichnet alle Bilder als SVG, gerechnet aus `signal.js`. Texte stehen zweisprachig als `tr('deutsch', 'englisch')`
 - `bruno-hero.js`: Bruno in 3D über der Summenkurve
-- `green-graphite.css`: Kopie des Stylesheets aus dem Bruno Design
+- `green-graphite.css`, `gg-lang.js`: Kopien aus dem Bruno Design (Stylesheet und Helfer für den Sprachschalter)
 - `test/signal.test.js`: prüft die Mathematik und die Zahlen im Text, Start mit `node --test`
+- `test/languages.test.js`: prüft, dass beide Sprachfassungen gleich aufgebaut sind
 
 ## Schreibregeln
 
 Wie bei `math_riemann`: wenige Zahlen und Knöpfe, an Schulwissen anknüpfen, erst das Beispiel, dann die Regel. Winkel in Grad, Fachbegriffe nur einmal als Zusatz. Griechische Buchstaben außer π stehen nur in der Formel in Kapitel 6.
+
+Änderungen am Text immer in beiden Sprachen im selben Commit machen. Die Anker bleiben in beiden Fassungen gleich, damit der Sprachschalter zum selben Kapitel führt.
 
 ## Bewusste Vereinfachungen
 

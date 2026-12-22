@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Die Fourier-Transformation, erklärt</title>
 <meta name="description" content="Eine deutsche Erklärseite zur Fourier-Transformation für Menschen ohne Mathematikstudium. Mit Reglern, Zeichnungen und dem Bären Bruno, der über eine Welle wandert.">
+<link rel="alternate" hreflang="de" href="https://tillg.github.io/math_fourier/">
+<link rel="alternate" hreflang="en" href="https://tillg.github.io/math_fourier/en/">
+<link rel="alternate" hreflang="x-default" href="https://tillg.github.io/math_fourier/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&family=Roboto+Mono&display=swap">
 <link rel="stylesheet" href="green-graphite.css">
+<script src="gg-lang.js" defer></script>
 <style>
 html { scroll-behavior: smooth; scroll-padding-top: 12px }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
@@ -27,9 +31,10 @@ mfrac { padding: 0 .1em }
 .tabelle th, .tabelle td { padding: 8px 24px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gg-hairline) }
 .tabelle th { color: var(--gg-heading); font-weight: 600 }
 @media (max-width: 860px) {
-  .gg-sidebar nav { display: flex; overflow-x: auto; gap: 2px }
+  .gg-sidebar nav:not(.gg-lang) { display: flex; overflow-x: auto; gap: 2px }
   .gg-sidebar .gg-nav-item { flex: none; height: 40px }
   .brand { display: none }
+  .gg-sidebar .gg-lang { margin: 0 0 8px }
   .tabelle th, .tabelle td { padding-right: 14px }
 }
 </style>
@@ -38,6 +43,10 @@ mfrac { padding: 0 .1em }
 <div class="gg-page">
 <aside class="gg-sidebar">
   <span class="brand">Fourier-Transformation</span>
+  <nav class="gg-lang" aria-label="Sprache"><div class="gg-lang-row">
+    <a href="index.html" lang="de" hreflang="de" aria-current="page">Deutsch</a>
+    <a href="en/index.html" lang="en" hreflang="en" data-hint="This page is also available in English" data-close="Close">English</a>
+  </div></nav>
   <nav aria-label="Abschnitte">
     <a class="gg-nav-item" href="#start">Start</a>
     <a class="gg-nav-item" href="#welle">1. Eine Welle</a>
