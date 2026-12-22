@@ -173,7 +173,7 @@
     const bruno = buildBruno(new THREE.Color('#2F6B4F'));
     scene.add(bruno.holder);
 
-    let walked = LEN * 0.56, phase = 0.9, last = 0, frame = 0, paused = false, visible = true;
+    let walked = LEN * 0.56, phase = 0.9, last = 0, frame = 0, visible = true;
 
     function theme() {
       const cs = getComputedStyle(div), c = (n) => new THREE.Color(cs.getPropertyValue('--gg-' + n).trim());
@@ -206,7 +206,7 @@
       run();
     }
     function run() {
-      const go = visible && !paused && !motionQuery.matches;
+      const go = visible && !motionQuery.matches;
       if (go && !frame) frame = requestAnimationFrame(tick);
       if (!go) { cancelAnimationFrame(frame); frame = 0; last = 0; }
     }
@@ -221,14 +221,6 @@
       draw();
     }
 
-    if (!motionQuery.matches) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gg-btn gg-btn--small gg-btn--secondary bruno-knopf';
-      b.textContent = 'Bruno anhalten';
-      b.addEventListener('click', () => { paused = !paused; b.textContent = paused ? 'Bruno weitergehen lassen' : 'Bruno anhalten'; run(); });
-      div.appendChild(b);
-    }
     new ResizeObserver(resize).observe(div);
     new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; run(); }).observe(canvas);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
