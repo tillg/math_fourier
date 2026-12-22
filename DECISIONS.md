@@ -50,3 +50,13 @@ Autonom erstellt am 2026-09-10. Aufgabe: PDF + NotebookLM-Dialog + README lesen,
 - Weitere Zellen priorisieren (Aliasing? Windowing? FFT-Speed? Spektrogramm?).
 - Sprache DE vs. EN (Artikel ist EN).
 - Ton: mehr erzählerisch (wie Artikel, Münzglas-Metapher) oder knapper/technischer?
+
+# Version 2 — Erklärseite statt Poster (2026-12-22)
+
+Auftrag: Die Seite soll `../math_riemann` ähneln, im Bruno Design und inhaltlich als echte Erklärung. Damit sind die Punkte oben zu Format, Design und Zellen überholt.
+
+- **Kapitel statt Notebook-Zellen.** Der rote Faden folgt den Fragen aus dem NotebookLM-Dialog, vor allem „Stören die anderen Komponenten nicht?“ (Kapitel 4) und „Muss ich die Verschiebung nicht mit betrachten?“ (Kapitel 5).
+- **Verschiebungen 60° und 120°** statt 1,0 und 2,0 rad. So lassen sich die Zahlen nachrechnen (Sinustest bei 5 Hz: genau 0,3). Frequenzen und Höhen sind unverändert.
+- **Das Signal ist fest.** Die neun Regler der ersten Version sind weg, jede Zeichnung hat nur noch die Bedienung, die ihren Punkt zeigt.
+- **Nur Grün als Akzent**, die drei Wellen sind beschriftet statt bunt. Dunkelmodus folgt dem System, der Umschalter entfällt.
+- **Der Test aus Kapitel 5 und das Aufwickeln aus Kapitel 6 sind dieselbe Rechnung** und benutzen dieselbe Funktion `Signal.probe`. Der Zeiger startet deshalb oben.

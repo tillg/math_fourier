@@ -1,549 +1,259 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fourier, Zelle für Zelle</title>
+<title>Die Fourier-Transformation, erklärt</title>
+<meta name="description" content="Eine deutsche Erklärseite zur Fourier-Transformation für Menschen ohne Mathematikstudium. Mit Reglern, Zeichnungen und dem Bären Bruno, der über eine Welle wandert.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&family=Roboto+Mono&display=swap">
+<link rel="stylesheet" href="green-graphite.css">
 <style>
-  :root{
-    --paper:#eef1f3; --card:#f8fafb; --ink:#141a20; --ink-2:#3a4550; --muted:#5f6b78;
-    --line:#d7dde3; --grid:#e2e7ec; --rule:#c6ced6;
-    --accent:#1667b8;
-    --c2:#1667b8; --c5:#c8641c; --c9:#8a3ca0; --sum:#141a20;
-    --band:rgba(22,103,184,.10);
-    --shade:rgba(200,100,28,.16);
-    --good:#2f7d4f;
-    --shadow:0 1px 2px rgba(20,26,32,.05),0 6px 20px rgba(20,26,32,.06);
-    --maxw:1080px;
-  }
-  :root:not([data-theme="light"]){ }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --paper:#0f141a; --card:#151c24; --ink:#e8edf2; --ink-2:#b8c2cd; --muted:#8b97a4;
-      --line:#26303a; --grid:#20272f; --rule:#323d48;
-      --accent:#4f9fd8;
-      --c2:#4a97d4; --c5:#d98a44; --c9:#b374d4; --sum:#e8edf2;
-      --band:rgba(79,159,216,.14);
-      --shade:rgba(217,138,68,.20);
-      --good:#57b47f;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
-    }
-  }
-  :root[data-theme="dark"]{
-    --paper:#0f141a; --card:#151c24; --ink:#e8edf2; --ink-2:#b8c2cd; --muted:#8b97a4;
-    --line:#26303a; --grid:#20272f; --rule:#323d48;
-    --accent:#4f9fd8;
-    --c2:#4a97d4; --c5:#d98a44; --c9:#b374d4; --sum:#e8edf2;
-    --band:rgba(79,159,216,.14);
-    --shade:rgba(217,138,68,.20);
-    --good:#57b47f;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
-  }
-
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0; background:var(--paper); color:var(--ink);
-    font-family:"IBM Plex Serif",Georgia,serif; font-size:16px; line-height:1.62;
-    padding-block:0; padding-inline:0;
-  }
-  .wrap{max-width:var(--maxw); margin:0 auto; padding-inline:clamp(16px,4vw,40px);}
-
-  /* ---- masthead ---- */
-  header.mast{padding-block:48px 20px;}
-  .kicker{font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.16em;
-    text-transform:uppercase; color:var(--muted); display:flex; gap:.7em; flex-wrap:wrap; align-items:center;}
-  .kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block}
-  h1{font-family:"IBM Plex Sans",system-ui,sans-serif; font-weight:700; letter-spacing:-.02em;
-    font-size:clamp(2.1rem,6vw,3.7rem); line-height:1.02; margin:.28em 0 .12em; text-wrap:balance;}
-  h1 .em{color:var(--accent)}
-  .dek{font-size:clamp(1.05rem,2.2vw,1.3rem); color:var(--ink-2); max-width:60ch; margin:.2em 0 0;}
-  .mast-meta{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--muted);
-    margin-top:18px; display:flex; gap:1.4em; flex-wrap:wrap;}
-  .mast-meta code{color:var(--ink-2)}
-
-  .theme-toggle{position:fixed; top:14px; right:14px; z-index:20;
-    font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink-2);
-    background:var(--card); border:1px solid var(--line); border-radius:999px;
-    padding:7px 12px; cursor:pointer; box-shadow:var(--shadow);}
-  .theme-toggle:hover{border-color:var(--rule)}
-
-  /* ---- notebook cell ---- */
-  .cell{position:relative; margin:26px 0; padding:0 0 0 clamp(28px,5vw,64px);}
-  .cell::before{ /* the [n] execution marker */
-    content:attr(data-n); position:absolute; left:0; top:2px;
-    font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted);
-    width:clamp(24px,5vw,56px);
-  }
-  .cell::after{ /* the rail */
-    content:""; position:absolute; left:clamp(11px,2.4vw,26px); top:26px; bottom:-26px;
-    width:2px; background:var(--line);
-  }
-  .cell:last-of-type::after{display:none}
-  .cell h2{font-family:"IBM Plex Sans",sans-serif; font-weight:600; letter-spacing:-.01em;
-    font-size:clamp(1.35rem,3vw,1.9rem); line-height:1.12; margin:.1em 0 .35em; text-wrap:balance;}
-  .cell .lead{color:var(--ink-2); max-width:64ch; margin:.2em 0 1em;}
-  .cell p{max-width:64ch}
-  .out{font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--muted); margin:0 0 8px;}
-
-  figure{margin:0}
-  .panel{background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:14px 16px 10px; box-shadow:var(--shadow);}
-  figcaption{font-size:14px; color:var(--muted); margin-top:9px; font-style:italic; max-width:70ch}
-  svg.chart{display:block; width:100%; height:auto}
-  svg .axis{stroke:var(--rule); stroke-width:1}
-  svg .grid{stroke:var(--grid); stroke-width:1}
-  svg .zero{stroke:var(--rule); stroke-width:1.4}
-  svg text{font-family:"IBM Plex Mono",monospace; fill:var(--muted)}
-  svg .cwave{fill:none; stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round}
-  svg .lbl{font-size:15px; font-weight:500}
-
-  .formula{font-family:"IBM Plex Mono",monospace; font-size:clamp(13px,2.1vw,16px);
-    background:var(--card); border:1px solid var(--line); border-radius:10px;
-    padding:12px 14px; overflow-x:auto; color:var(--ink); box-shadow:var(--shadow); margin:2px 0 6px;}
-  .formula .c2{color:var(--c2);font-weight:600} .formula .c5{color:var(--c5);font-weight:600}
-  .formula .c9{color:var(--c9);font-weight:600}
-
-  .knobs{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 2px}
-  .knob{flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px}
-  .knob b{font-family:"IBM Plex Sans",sans-serif; font-size:13px; display:block; color:var(--ink)}
-  .knob span{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted)}
-
-  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
-  @media(max-width:720px){.grid3{grid-template-columns:1fr}}
-
-  .compctl{margin-top:10px; display:flex; flex-direction:column; gap:5px;
-    border-top:1px dashed var(--line); padding-top:9px}
-  .compctl .row{display:grid; grid-template-columns:1.1em 1fr auto; gap:8px; align-items:center;
-    font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--ink-2)}
-  .compctl input[type=range]{width:100%; accent-color:var(--cc); min-width:0}
-  .compctl .v{color:var(--muted); text-align:right; min-width:44px; font-variant-numeric:tabular-nums}
-  .compctl-hint{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); margin-top:8px}
-
-  /* rhyme test controls */
-  .controls{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0 4px;
-    font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--ink-2)}
-  .controls input[type=range]{flex:1 1 220px; accent-color:var(--accent); min-width:180px}
-  .scorebox{display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; margin:10px 0 2px}
-  .score{font-family:"IBM Plex Sans",sans-serif}
-  .score .big{font-size:clamp(2rem,7vw,3.2rem); font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
-  .score small{display:block; font-family:"IBM Plex Mono",monospace; font-size:11px;
-    letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px}
-  .verdict{font-family:"IBM Plex Mono",monospace; font-size:13px; padding:4px 10px; border-radius:999px;
-    border:1px solid var(--line); align-self:center}
-  .verdict.in{color:var(--good); border-color:var(--good)}
-  .verdict.out{color:var(--muted)}
-  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
-  .chip{font-family:"IBM Plex Mono",monospace; font-size:12px; padding:3px 9px; border-radius:999px;
-    border:1px solid var(--line); color:var(--ink-2); cursor:pointer; background:var(--card)}
-  .chip:hover{border-color:var(--accent); color:var(--accent)}
-
-  aside.note{border-left:3px solid var(--accent); background:var(--card); border-radius:0 10px 10px 0;
-    padding:12px 16px; margin:14px 0; max-width:66ch}
-  aside.note b{font-family:"IBM Plex Sans",sans-serif}
-
-  /* future / empty cells */
-  .cell.todo h2{color:var(--muted)}
-  .todo-card{border:1px dashed var(--rule); border-radius:12px; background:transparent;
-    padding:14px 16px; color:var(--muted); font-size:14.5px}
-  .todo-card .run{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted)}
-  .todo-list{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px}
-  .todo-list div{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px;
-    font-family:"IBM Plex Sans",sans-serif; font-size:14px; color:var(--ink-2)}
-  .todo-list span{display:block; font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted); margin-top:3px}
-
-  footer.foot{margin:40px 0 60px; padding-top:18px; border-top:1px solid var(--line);
-    font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted);
-    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
-  a{color:var(--accent)}
-  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+html { scroll-behavior: smooth; scroll-padding-top: 12px }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+.gg-main section { padding-top: var(--gg-space-6) }
+.gg-main section + section { border-top: 1px solid var(--gg-hairline); margin-top: var(--gg-space-7) }
+.gg-column { max-width: 960px; min-width: 0 }
+.plot { margin: var(--gg-space-5) 0; min-width: 0 }
+.formel { font: 500 clamp(17px, 4.6vw, 22px)/1.9 var(--gg-font-heading); color: var(--gg-heading); margin: var(--gg-space-4) 0 var(--gg-space-5) }
+.formel b { color: var(--gg-accent); font-weight: 600 }
+math { font-family: inherit }
+.formel sup { font-size: .65em; line-height: 0 }
+mfrac { padding: 0 .1em }
+.nw { white-space: nowrap }
+.brand { display: block; padding: 4px 12px 8px; color: var(--gg-sidebar-text-2); font: 500 16px var(--gg-font-heading) }
+.quellen { font-size: 14px }
+.bruno-knopf { margin-top: 8px }
+.tabelle { border-collapse: collapse; margin: 0 0 var(--gg-space-4); font-variant-numeric: tabular-nums }
+.tabelle th, .tabelle td { padding: 8px 24px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gg-hairline) }
+.tabelle th { color: var(--gg-heading); font-weight: 600 }
+@media (max-width: 860px) {
+  .gg-sidebar nav { display: flex; overflow-x: auto; gap: 2px }
+  .gg-sidebar .gg-nav-item { flex: none; height: 40px }
+  .brand { display: none }
+  .tabelle th, .tabelle td { padding-right: 14px }
+}
 </style>
 </head>
-<body>
-<button class="theme-toggle" id="themeBtn" aria-label="Theme wechseln">◐ theme</button>
+<body class="gg">
+<div class="gg-page">
+<aside class="gg-sidebar">
+  <span class="brand">Fourier-Transformation</span>
+  <nav aria-label="Abschnitte">
+    <a class="gg-nav-item" href="#start">Start</a>
+    <a class="gg-nav-item" href="#welle">1. Eine Welle</a>
+    <a class="gg-nav-item" href="#summe">2. Die Mischung</a>
+    <a class="gg-nav-item" href="#test">3. Der Test</a>
+    <a class="gg-nav-item" href="#mischung">4. Die anderen</a>
+    <a class="gg-nav-item" href="#verschiebung">5. Zwei Tests</a>
+    <a class="gg-nav-item" href="#wickeln">6. Aufwickeln</a>
+    <a class="gg-nav-item" href="#spektrum">7. Das Spektrum</a>
+    <a class="gg-nav-item" href="#ecken">8. Ecken</a>
+    <a class="gg-nav-item" href="#schnell">9. Schnell rechnen</a>
+    <a class="gg-nav-item" href="#alltag">10. Im Alltag</a>
+  </nav>
+</aside>
+<main class="gg-main">
+<div class="gg-column">
 
-<div class="wrap">
-  <header class="mast">
-    <div class="kicker"><span class="dot"></span> Signal-Notizbuch · Fourier <span class="dot"></span> wächst Zelle für Zelle</div>
-    <h1>Wie man ein Signal in seine <span class="em">Töne</span> zerlegt</h1>
-    <p class="dek">Ein Poster, das wie ein Notebook wächst. Jede Kurve unten ist nicht gezeichnet, sondern
-      aus der Formel <em>gerechnet</em> — dasselbe Signal, das im Artikel „The Recording" heißt.</p>
-    <div class="mast-meta">
-      <span>Quelle: <code>How The FFT Actually Works</code></span>
-      <span>Signal: <code>2 Hz · 5 Hz · 9 Hz</code></span>
-      <span>N = <code>1000</code>, Dauer <code>1,0 s</code></span>
-    </div>
-  </header>
+<section id="start">
+  <h1 class="gg-display">Die Fourier-Transformation</h1>
+  <p class="gg-lead">Aus einem Durcheinander von Schwingungen findet sie heraus, welche einzelnen Wellen darin stecken. Hier siehst du Schritt für Schritt, wie das geht.</p>
+  <div class="plot" id="bruno"></div>
+  <p>Bruno wandert über eine unregelmäßige Kurve. Hinter ihm stehen drei ganz einfache Wellen. Zählt man sie zusammen, entsteht genau sein Weg. Am Ende dieser Seite weißt du, wie man aus dem Weg allein die drei Wellen wiederfindet.</p>
+</section>
 
-  <!-- CELL 1: three knobs -->
-  <section class="cell" data-n="[1]">
-    <p class="out">In [1] · Die Bausteine</p>
-    <h2>Drei Regler, und das ist das ganze Vokabular</h2>
-    <p class="lead">Jede reine Zutat ist eine Sinuswelle mit genau drei Einstellungen. Dreh an einer
-      und sieh live, was passiert — die Kurve wird neu gerechnet, nicht neu gezeichnet.</p>
-    <figure class="panel">
-      <div id="knobChart"></div>
-      <div class="controls">
-        <label>Amplitude <input id="kAmp" type="range" min="0.2" max="1.4" step="0.05" value="1.0"></label>
-        <label>Frequenz <input id="kFreq" type="range" min="1" max="9" step="1" value="3"></label>
-        <label>Phase <input id="kPhase" type="range" min="0" max="6.28" step="0.05" value="0"></label>
-      </div>
-      <div class="knobs">
-        <div class="knob"><b>Amplitude</b><span id="kAmpV">1.00</span> · Höhe / Lautstärke</div>
-        <div class="knob"><b>Frequenz</b><span id="kFreqV">3</span> Hz · Tempo</div>
-        <div class="knob"><b>Phase</b><span id="kPhaseV">0.00</span> rad · Timing / „wie spät gestartet"</div>
-      </div>
-      <figcaption>Anfänger drehen nur an zwei Reglern und wundern sich, warum der wieder­aufgebaute
-        Klang wie ein umfallender Aktenschrank klingt. Der dritte ist die Phase.</figcaption>
-    </figure>
-  </section>
+<section id="welle">
+  <h2>1. Eine Welle und ihre drei Einstellungen</h2>
+  <p>Ein Ton ist Luft, die hin und her schwingt. Ein Mikrofon misst viele tausend Mal pro Sekunde, wie weit die Luft gerade ausgelenkt ist, und schreibt jedes Mal eine Zahl auf. Trägt man diese Zahlen nacheinander auf, bekommt man eine Kurve.</p>
+  <p>Beim einfachsten Ton, den es gibt, ist das eine <strong>Sinuswelle</strong>. Die kennst du aus der Schule. Sie hat genau drei Einstellungen:</p>
+  <ul>
+    <li>Die <strong>Höhe</strong> sagt, wie weit die Welle ausschlägt. Beim Ton ist das die Lautstärke. Der Fachbegriff ist Amplitude.</li>
+    <li>Die <strong>Frequenz</strong> sagt, wie oft die Welle pro Sekunde schwingt. Beim Ton ist das die Tonhöhe. Man misst sie in Hertz, kurz Hz. 5 Hz sind fünf Schwingungen pro Sekunde.</li>
+    <li>Die <strong>Verschiebung</strong> sagt, an welcher Stelle ihrer Schwingung die Welle startet. Eine ganze Schwingung sind 360°, wie eine Runde im Kreis. Der Fachbegriff ist Phase.</li>
+  </ul>
+  <div class="plot" id="fig-welle"></div>
+  <p>Mehr gibt es an einer Sinuswelle nicht einzustellen. Kennst du diese drei Zahlen, kennst du die ganze Welle.</p>
+</section>
 
-  <!-- CELL 2: three components -->
-  <section class="cell" data-n="[2]">
-    <p class="out">In [2] · Die Zutaten</p>
-    <h2>Drei langweilige Wellen</h2>
-    <div class="formula" id="formula">x(t) =
-      <span class="c2" id="f0"></span> +
-      <span class="c5" id="f1"></span> +
-      <span class="c9" id="f2"></span></div>
-    <p class="lead">Genau das Beispiel aus dem Artikel und deinem Dialog: drei Komponenten, jede mit
-      Amplitude, Frequenz und Phase. Dreh an den Reglern unter jeder Kurve — das Komponentenbild,
-      die Summe, der Test und das Spektrum rechnen sich sofort neu.</p>
-    <div class="grid3">
-      <figure class="panel"><div id="comp0"></div><figcaption id="cap0"></figcaption><div class="compctl" id="ctl0" style="--cc:var(--c2)"></div></figure>
-      <figure class="panel"><div id="comp1"></div><figcaption id="cap1"></figcaption><div class="compctl" id="ctl1" style="--cc:var(--c5)"></div></figure>
-      <figure class="panel"><div id="comp2"></div><figcaption id="cap2"></figcaption><div class="compctl" id="ctl2" style="--cc:var(--c9)"></div></figure>
-    </div>
-    <div class="compctl-hint">Frequenz-Regler in ganzen Hertz (1–12), damit die Bins sauber treffen · <button class="chip" id="resetSig" style="margin-left:6px">↺ zurücksetzen</button></div>
-  </section>
+<section id="summe">
+  <h2>2. Drei Wellen werden zu einer Kurve</h2>
+  <p>In der Wirklichkeit schwingt selten nur eine Welle. Klingen mehrere Töne gleichzeitig, kommt am Mikrofon trotzdem nur eine einzige Kurve an: die Summe. Unser Beispiel besteht aus drei Wellen. So langsame Schwingungen könntest du nicht hören, aber man kann sie gut zeichnen:</p>
+  <table class="tabelle">
+    <thead><tr><th scope="col">Frequenz</th><th scope="col">Höhe</th><th scope="col">Verschiebung</th></tr></thead>
+    <tbody>
+      <tr><td>2 Hz</td><td>1</td><td>0°</td></tr>
+      <tr><td>5 Hz</td><td>0,6</td><td>60°</td></tr>
+      <tr><td>9 Hz</td><td>0,35</td><td>120°</td></tr>
+    </tbody>
+  </table>
+  <p>Zusammenzählen ist leicht. Nimm einen Zeitpunkt, lies die drei Höhen ab und addiere sie. Bei 0,1 Sekunden sind das 0,95 und −0,52 und 0,35, zusammen also 0,78:</p>
+  <div class="plot" id="fig-summe"></div>
+  <p>Und jetzt andersherum. Stell dir vor, du kennst <strong>nur die grüne Kurve</strong>. Welche Wellen stecken darin? Mit bloßem Auge sieht man das nicht. Genau diese Aufgabe löst die Fourier-Transformation.</p>
+</section>
 
-  <!-- CELL 3: the sum -->
-  <section class="cell" data-n="[3]">
-    <p class="out">In [3] · Addieren ist leicht</p>
-    <h2>Die Aufnahme — „the scary wave"</h2>
-    <p class="lead">Leg die drei übereinander und du bekommst das, was ein Mikrofon wirklich aufzeichnet:
-      eine einzige wacklige Linie. Addieren ist leicht. Das <em>Ent</em>-Addieren ist der Grund, warum
-      es dieses ganze Feld gibt.</p>
-    <figure class="panel">
-      <div id="sumChart"></div>
-      <figcaption>Dieselben drei Kurven von oben, punktweise summiert (N = 1000 Samples).
-        Kannst du 2, 5 und 9 Hz darin noch sehen? Niemand kann das — deshalb der nächste Schritt.</figcaption>
-    </figure>
-  </section>
+<section id="test">
+  <h2>3. Der Test: Steckt diese Frequenz drin?</h2>
+  <p>Die Idee ist, nicht alles auf einmal herauszufinden. Wir fragen nacheinander: Stecken 1 Hz drin? Stecken 2 Hz drin? Und so weiter. Für jede Frage brauchen wir einen Test, und der hat drei Schritte:</p>
+  <ol>
+    <li>Nimm eine <strong>Testwelle</strong> mit der gesuchten Frequenz und der Höhe 1.</li>
+    <li><strong>Multipliziere</strong> an jedem Zeitpunkt die Höhe der Kurve mit der Höhe der Testwelle.</li>
+    <li>Bilde den <strong>Durchschnitt</strong> aller Ergebnisse.</li>
+  </ol>
+  <p>Warum verrät das etwas? Probieren wir es zuerst mit einer einzelnen Welle. Sie hat 5 Hz und die Höhe 1:</p>
+  <div class="plot" id="fig-test"></div>
+  <p><strong>Test mit 5 Hz:</strong> Beide Wellen laufen im Gleichschritt. Auf dem Berg rechnest du 1 · 1 = 1. Im Tal rechnest du (−1) · (−1), und das ist auch 1, denn minus mal minus ergibt plus. Das Produkt ist nie negativ, also bleibt im Durchschnitt etwas übrig.</p>
+  <p><strong>Test mit 3 Hz:</strong> Die Wellen laufen auseinander. Mal trifft Berg auf Berg, mal Berg auf Tal. Über die ganze Sekunde gibt es genauso viel Grün wie Grau, und der Durchschnitt ist null.</p>
+  <p>Auch bei der passenden Frequenz schwankt das Produkt, und zwar zwischen 0 und 1. Im Durchschnitt ist es ½. Deshalb verdoppeln wir das Ergebnis am Schluss. Dann kommt direkt die Höhe der Welle heraus, hier also 1.</p>
+  <p>Ganz genau null wird es bei fremden Frequenzen, weil in unsere Sekunde nur ganze Schwingungen passen. Was sonst passiert, steht in <a href="#alltag">Kapitel 10</a>.</p>
+</section>
 
-  <!-- CELL 4: the rhyme test -->
-  <section class="cell" data-n="[4]">
-    <p class="out">In [4] · Die Sortiermaschine</p>
-    <h2>„Does it rhyme?" — multiplizieren und aufsummieren</h2>
-    <p class="lead">Frag: steckt <em>f</em> Hz drin? Bau eine saubere Testwelle mit <em>f</em> Hz, multipliziere
-      Punkt für Punkt mit dem Signal, summiere alles auf. Reimt es sich, sammelt die Summe Punkte.
-      Reimt es sich nicht, heben sich Plus und Minus weg. Zieh am Regler.</p>
-    <figure class="panel">
-      <div class="controls">
-        <label>Test­frequenz <b id="tfV" style="color:var(--accent)">5</b> Hz
-          <input id="tf" type="range" min="1" max="12" step="1" value="5"></label>
-        <span class="chips">
-          <button class="chip" data-f="2">2 Hz</button>
-          <button class="chip" data-f="3">3 Hz</button>
-          <button class="chip" data-f="5">5 Hz</button>
-          <button class="chip" data-f="7">7 Hz</button>
-          <button class="chip" data-f="9">9 Hz</button>
-        </span>
-      </div>
-      <div id="prodChart"></div>
-      <div class="scorebox">
-        <div class="score"><small>Score = |Σ Signal × Welle| · 2/N</small>
-          <span class="big" id="scoreV">0.60</span></div>
-        <div class="verdict out" id="verdict">nicht drin</div>
-      </div>
-      <figcaption>Die schraffierte Fläche ist das Produkt Signal × Sinuswelle. Liegt sie im Schnitt
-        <em>über</em> der Null­linie, sammelt die Laufsumme (weiße Linie) Höhe. Der Score nimmt zusätzlich
-        die Kosinus-Welle mit — dadurch ist er <em>immun gegen das Timing</em>: eine um 90° verschobene
-        5-Hz-Welle würde sonst fälschlich Null ergeben.</figcaption>
-    </figure>
-    <aside class="note"><b>Aus deinem Dialog:</b> Andere Frequenzen machen das Ergebnis an einzelnen
-      Punkten unordentlich — aber sie haben keine Ausdauer. Nur die wirklich vorhandene Frequenz treibt
-      die Summe kontinuierlich in eine Richtung; das Rauschen der anderen mittelt sich weg.</aside>
-  </section>
+<section id="mischung">
+  <h2>4. Stören die anderen Wellen nicht?</h2>
+  <p>In unserer Kurve stecken drei Wellen gleichzeitig. An manchen Stellen ziehen die fremden Wellen das Produkt sogar ins Negative. Warum funktioniert der Test trotzdem?</p>
+  <p>Weil man ihn zerlegen kann. Die Kurve ist eine Summe, und eine Summe multipliziert man, indem man jeden Teil einzeln multipliziert:</p>
+  <div class="formel">(<span class="nw">2-Hz-Welle</span> + <span class="nw">5-Hz-Welle</span> + <span class="nw">9-Hz-Welle</span>) · Test<br>= <span class="nw">2-Hz-Welle · Test</span> + <span class="nw">5-Hz-Welle · Test</span> + <span class="nw">9-Hz-Welle · Test</span></div>
+  <p>Der Test der ganzen Kurve besteht also aus drei kleinen Tests, die einander nicht beeinflussen. Und die kennen wir schon aus Kapitel 3: Nur die passende Frequenz liefert etwas, alle anderen ergeben null.</p>
+  <div class="plot" id="fig-mischung"></div>
+  <p>Schau dir unten die laufende Summe an. Beim Test mit 2 Hz wackelt sie zwar, denn die fremden Wellen schubsen sie hin und her. Aber sie klettert immer weiter und kommt bei 1 an. Beim Test mit 3 Hz geht es genauso oft hinauf wie hinunter, und sie landet wieder bei null.</p>
+  <p>Der Test hat also aus dem Durcheinander herausgelesen: Es steckt eine Welle mit 2 Hz und der Höhe 1 darin. Eine Welle mit 3 Hz gibt es nicht.</p>
+</section>
 
-  <!-- CELL 5: spectrum -->
-  <section class="cell" data-n="[5]">
-    <p class="out">In [5] · Das Ergebnis</p>
-    <h2>Das Spektrum — jede Frequenz einmal getestet</h2>
-    <p class="lead">Mach den Test für jede Frequenz und schreib die Scores nebeneinander. Das ist eine
-      echte DFT, hier im Browser über alle 1000 Samples gerechnet. Drei Balken ragen heraus —
-      exakt bei 2, 5 und 9 Hz, mit Höhen 1.00, 0.60 und 0.35. Die Maschine hat das Rezept gefunden.</p>
-    <figure class="panel">
-      <div id="specChart"></div>
-      <figcaption>Balken = <code>|X(f)|·2/N</code> aus der diskreten Fourier-Transformation. Jeder „Bin"
-        ist 1 Hz breit (Sample­rate 1000 ÷ N 1000). Bins sind keine Hertz — das ist die häufigste
-        Fehlerquelle, kommt in einer späteren Zelle.</figcaption>
-    </figure>
-  </section>
+<section id="verschiebung">
+  <h2>5. Zwei Tests und ein Pfeil</h2>
+  <p>Testen wir dieselbe Kurve mit 5 Hz. Wir wissen, dass eine 5-Hz-Welle mit der Höhe 0,6 darin steckt. Der Test liefert aber nur <strong>0,3</strong>. Bei 9 Hz kommt sogar etwas Negatives heraus, nämlich −0,175 statt 0,35. Was ist schiefgegangen?</p>
+  <p>Schuld ist die Verschiebung. Unsere Testwelle startet bei 0°, die 5-Hz-Welle in der Kurve aber bei 60°. Sie sind gleich schnell, laufen aber nicht im Gleichschritt. Am schlimmsten ist es bei 90°: Dann liegen die Berge der einen Welle genau auf den Nullstellen der anderen. Der Test sagt null, obwohl die Welle da ist.</p>
+  <p>Die Lösung ist ein zweiter Test, und zwar mit einer <strong>Kosinuswelle</strong>. Das ist einfach eine Sinuswelle, die um 90° verschoben ist. Was der eine Test übersieht, findet der andere. Probier es aus:</p>
+  <div class="plot" id="fig-verschiebung"></div>
+  <p>Die beiden Ergebnisse gehören zusammen. Gehst du mit dem Sinustest nach rechts und mit dem Kosinustest nach oben, bekommst du einen <strong>Pfeil</strong>. Beim Verschieben dreht er sich im Kreis, aber <strong>seine Länge ändert sich nicht</strong>.</p>
+  <p>Die Länge berechnest du mit dem Satz des Pythagoras. Bei 60° Verschiebung liefern die Tests 0,30 und 0,52:</p>
+  <div class="formel">√(0,30<sup>2</sup> + 0,52<sup>2</sup>) ≈ <b>0,6</b></div>
+  <p>Da ist die richtige Höhe. Und der Pfeil verrät noch mehr: Er zeigt in Richtung 60°, und das ist genau die Verschiebung. Für jede Frequenz sagt uns der Pfeil also beides:</p>
+  <ul>
+    <li>Seine <strong>Länge</strong> ist die Höhe der Welle.</li>
+    <li>Seine <strong>Richtung</strong> ist ihre Verschiebung.</li>
+  </ul>
+  <p>Damit haben wir alle drei Einstellungen aus Kapitel 1. Die Frequenz haben wir ja selbst ausgesucht.</p>
+</section>
 
-  <!-- CELL 6: growing -->
-  <section class="cell todo" data-n="[ ]">
-    <p class="out">In [ ] · Noch nicht ausgeführt</p>
-    <h2>Das Notebook wächst weiter</h2>
-    <div class="todo-card">
-      <span class="run">▶ run next</span> — diese Zellen bauen wir Schritt für Schritt aus, jede mit
-      echten Kurven:
-      <div class="todo-list">
-        <div>Aliasing / Nyquist<span>900 Hz tarnt sich als 100 Hz</span></div>
-        <div>Windowing<span>np.hanning gegen den Klippen-Effekt</span></div>
-        <div>Warum „schnell"?<span>N² vs. N·log N</span></div>
-        <div>Spektrogramm<span>Zeit × Tonhöhe × Lautheit</span></div>
-        <div>Phase & drehender Pfeil<span>e^(−i2πkn/N), Euler</span></div>
-        <div>Anwendungen<span>Shazam, MRT, JPEG, Netzbrummen</span></div>
-      </div>
-    </div>
-  </section>
+<section id="wickeln">
+  <h2>6. Dasselbe als Bild: Aufwickeln</h2>
+  <p>Beide Tests zusammen kann man sich als eine einzige Bewegung vorstellen. Nimm die Kurve und wickle sie um einen Punkt herum, wie Wolle um eine Spule.</p>
+  <p>Ein Zeiger dreht sich gleichmäßig im Uhrzeigersinn, zum Beispiel dreimal pro Sekunde. In jedem Moment setzt du einen Punkt auf den Zeiger, und zwar so weit von der Mitte entfernt, wie die Kurve gerade hoch ist. Ist die Höhe negativ, kommt der Punkt auf die gegenüberliegende Seite.</p>
+  <p>Jetzt suchen wir den <strong>Schwerpunkt</strong> dieses Gebildes. Das ist der Durchschnitt aller Punkte. Wäre die Figur aus Draht, könntest du sie dort auf einer Nadel balancieren.</p>
+  <div class="plot" id="fig-wickeln"></div>
+  <p>Bei den meisten Geschwindigkeiten verteilt sich die Kurve gleichmäßig um die Mitte, und der Schwerpunkt bleibt in der Mitte. Dreht sich der Zeiger aber genau so schnell, wie eine der Wellen schwingt, landen ihre Berge bei jeder Umdrehung auf derselben Seite. Das Gebilde wird einseitig und der Schwerpunkt rückt zur Seite. Stelle 2, 5 und 9 ein, dann siehst du es.</p>
+  <p>Das ist kein neuer Trick, sondern dieselbe Rechnung wie in Kapitel 5. Wie weit ein Punkt auf dem Zeiger rechts liegt, ist die Höhe der Kurve mal Sinus. Wie weit er oben liegt, ist die Höhe mal Kosinus. Der Durchschnitt davon ist der Schwerpunkt. Verdoppelt man seinen Abstand von der Mitte, hat man wieder unseren Pfeil.</p>
+  <h3>Für alle, die es genau wissen wollen</h3>
+  <p>In Büchern steht die Fourier-Transformation für N Messwerte so:</p>
+  <div class="formel"><math displaystyle="true"><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>x</mi><mi>n</mi></msub><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>π</mi><mi>i</mi><mo>·</mo><mi>k</mi><mi>n</mi><mo>/</mo><mi>N</mi></mrow></msup></math></div>
+  <p>Das sieht wild aus, aber du kennst alles schon:</p>
+  <table class="tabelle">
+    <tr><th scope="row">x<sub>n</sub></th><td>Der Messwert Nummer n, also die Höhe der Kurve in diesem Moment.</td></tr>
+    <tr><th scope="row">e<sup>…</sup></th><td>Der drehende Zeiger mit der Länge 1. Bis zum Messwert n hat er den Bruchteil k · n / N seiner Umdrehungen geschafft, also am Ende k ganze. 2π steht für eine volle Runde, und das Minus heißt: im Uhrzeigersinn.</td></tr>
+    <tr><th scope="row">∑</th><td>Zähle alles zusammen, vom ersten bis zum letzten Messwert.</td></tr>
+    <tr><th scope="row">X<sub>k</sub></th><td>Der Pfeil für k Umdrehungen. Er ist eine komplexe Zahl, also ein Paar aus zwei Zahlen.</td></tr>
+  </table>
+  <p>Zwei Kleinigkeiten sind anders als bei uns. Die Formel bildet nur die Summe, deshalb muss man am Ende noch durch N teilen und mal 2 nehmen. Und ihr Zeiger startet rechts statt oben. Alle Pfeile sind dadurch um eine Vierteldrehung gedreht, ihre Länge bleibt gleich.</p>
+</section>
 
-  <footer class="foot">
-    <span>Fourier-Notizbuch · v1 · gerechnet, nicht gezeichnet</span>
-    <span>Signal: 1.0·sin(2π2t) + 0.6·sin(2π5t+1) + 0.35·sin(2π9t+2)</span>
-  </footer>
+<section id="spektrum">
+  <h2>7. Das Spektrum</h2>
+  <p>Jetzt machen wir den Test für jede Frequenz und zeichnen die Pfeillängen als Balken nebeneinander. Dieses Bild heißt <strong>Spektrum</strong>. Aus der wackligen Kurve werden drei klare Balken bei 2, 5 und 9 Hz, mit den Höhen 1 und 0,6 und 0,35. Genau so hatten wir die Kurve in Kapitel 2 gebaut.</p>
+  <p>Kurve und Spektrum sind zwei Ansichten derselben Sache:</p>
+  <ul>
+    <li>Die <strong>Kurve</strong> sagt, wie hoch der Ausschlag in jedem Moment ist.</li>
+    <li>Das <strong>Spektrum</strong> sagt, welche Wellen darin stecken.</li>
+  </ul>
+  <p>Es geht nichts verloren, solange man sich auch die Richtungen der Pfeile merkt. Der Rückweg ist dann ganz einfach: Zu jedem Pfeil gehört eine Welle. Zählst du alle zusammen, hast du die Kurve zurück. Das heißt <strong>inverse Fourier-Transformation</strong>.</p>
+  <p>Das Schöne daran ist, dass man unterwegs etwas verändern kann. Schalte einzelne Wellen aus:</p>
+  <div class="plot" id="fig-spektrum"></div>
+  <p>So entfernt man zum Beispiel ein Brummen aus einer Aufnahme. In der Kurve ist es überall mit allem anderen vermischt. Im Spektrum ist es ein einzelner Balken, den man einfach löscht.</p>
+</section>
+
+<section id="ecken">
+  <h2>8. Sogar Ecken bestehen aus Wellen</h2>
+  <p>Bisher haben wir Kurven zerlegt, die wir selbst aus Wellen gebaut hatten. Joseph Fourier behauptete 1807 viel mehr: Praktisch <strong>jede</strong> Kurve, die sich wiederholt, lässt sich aus Sinuswellen zusammensetzen. Sogar eine mit Ecken und Sprüngen.</p>
+  <p>Nehmen wir ein Rechteck, das zwischen 1 und −1 hin und her springt. Der Test aus den letzten Kapiteln liefert dafür dieses Rezept:</p>
+  <div class="formel"><math displaystyle="true"><mfrac><mn>4</mn><mi>π</mi></mfrac></math> · ( sin(x) + <span class="nw"><math displaystyle="true"><mfrac><mn>1</mn><mn>3</mn></mfrac></math> · sin(3x)</span> + <span class="nw"><math displaystyle="true"><mfrac><mn>1</mn><mn>5</mn></mfrac></math> · sin(5x)</span> + <span class="nw"><math displaystyle="true"><mfrac><mn>1</mn><mn>7</mn></mfrac></math> · sin(7x)</span> + … )</div>
+  <p>Jede weitere Welle ist schneller und niedriger als die davor. Schiebe den Regler nach rechts:</p>
+  <div class="plot" id="fig-ecken"></div>
+  <p>Die Flächen werden immer glatter und die Sprünge immer steiler. Nur die kleinen Zacken direkt neben den Sprüngen bleiben. Sie werden schmaler, aber nicht niedriger: Immer schießen sie um etwa 9 Prozent der Sprunghöhe über das Ziel hinaus. Weil sie dabei beliebig schmal werden, stimmt die Summe am Ende trotzdem an jeder Stelle neben dem Sprung.</p>
+  <p>Fourier war kein Musiker. Er wollte verstehen, wie sich Wärme in Metall ausbreitet. Berühmte Kollegen wie Joseph-Louis Lagrange glaubten ihm nicht und lehnten seine Arbeit ab. Einige Jahre später bekam er dafür dann doch einen Preis, und 1822 erschien sein Buch.</p>
+</section>
+
+<section id="schnell">
+  <h2>9. Warum das so schnell geht</h2>
+  <p>Unser Test ist einfach, aber mühsam. Bei 1000 Messwerten testen wir 1000 Frequenzen, und jeder Test braucht 1000 Multiplikationen. Das sind eine Million Rechenschritte. Bei doppelt so vielen Messwerten ist es schon viermal so viel.</p>
+  <p>Diese Beobachtung kann man umdrehen: <strong>Halb so viele Messwerte brauchen nur ein Viertel der Arbeit.</strong> Also teilen wir die Messwerte in zwei Hälften, und zwar abwechselnd: Nummer 0, 2, 4, 6 und so weiter in die eine, Nummer 1, 3, 5, 7 in die andere. Jede Hälfte wickeln wir für sich auf.</p>
+  <p>Danach setzen wir die Ergebnisse zusammen. Die zweite Hälfte ist gegenüber der ersten nur um einen Messwert versetzt. Deshalb muss man ihren Pfeil bloß ein kleines Stück drehen und an den anderen anhängen. Das kostet kaum Arbeit.</p>
+  <p>Und warum nur einmal halbieren? Jede Hälfte lässt sich wieder halbieren, und wieder, bis nur noch einzelne Messwerte übrig sind. So sinkt die Zahl der Rechenschritte bei 1024 Messwerten:</p>
+  <table class="tabelle">
+    <thead><tr><th scope="col">Wie oft halbiert?</th><th scope="col">Rechenschritte ungefähr</th></tr></thead>
+    <tbody>
+      <tr><td>gar nicht</td><td>1.050.000</td></tr>
+      <tr><td>einmal</td><td>525.000</td></tr>
+      <tr><td>zweimal</td><td>264.000</td></tr>
+      <tr><td>zehnmal, bis zum Ende</td><td>11.000</td></tr>
+    </tbody>
+  </table>
+  <p>Dieses Verfahren heißt <strong>schnelle Fourier-Transformation</strong>, auf Englisch Fast Fourier Transform oder kurz FFT. Das Ergebnis ist genau dasselbe wie beim langsamen Weg. Je länger die Aufnahme, desto größer der Vorteil:</p>
+  <table class="tabelle">
+    <thead><tr><th scope="col">Messwerte</th><th scope="col">Einfach</th><th scope="col">Mit FFT</th></tr></thead>
+    <tbody>
+      <tr><td>1000</td><td>1 Million</td><td>10.000</td></tr>
+      <tr><td>1 Million</td><td>1 Billion</td><td>20 Millionen</td></tr>
+      <tr><td>2,6 Millionen (eine Minute Musik)</td><td>7 Billionen</td><td>56 Millionen</td></tr>
+    </tbody>
+  </table>
+  <p>Bekannt gemacht haben das Verfahren James Cooley und John Tukey im Jahr 1965. Später stellte sich heraus, dass Carl Friedrich Gauß die Idee schon um 1805 hatte. Damals wollte er die Bahnen von Asteroiden berechnen.</p>
+</section>
+
+<section id="alltag">
+  <h2>10. Fourier im Alltag</h2>
+  <p>Die Fourier-Transformation steckt in vielen Dingen, die du täglich benutzt:</p>
+  <ul>
+    <li><strong>Lieder erkennen:</strong> Apps wie Shazam berechnen für jeden kurzen Moment ein Spektrum. Sie merken sich nur die stärksten Stellen und vergleichen dieses Muster mit einer Datenbank.</li>
+    <li><strong>Bilder und Musik verkleinern:</strong> JPEG und MP3 zerlegen Bild oder Ton in Wellen, mit einer engen Verwandten der Fourier-Transformation. Was man kaum sieht oder hört, wird gröber gespeichert oder weggelassen.</li>
+    <li><strong>In den Körper schauen:</strong> Ein MRT-Gerät misst kein Bild, sondern dessen Spektrum. Erst die inverse Fourier-Transformation macht daraus das Bild.</li>
+    <li><strong>Hören:</strong> Auch dein Innenohr sortiert Töne nach Frequenz. Hohe Töne reizen andere Stellen als tiefe.</li>
+  </ul>
+  <h3>Worauf man achten muss</h3>
+  <p><strong>Oft genug messen.</strong> Ein Computer kennt die Kurve nur an den Zeitpunkten, an denen gemessen wurde. Misst man zu selten, sieht eine schnelle Welle aus wie eine langsame:</p>
+  <div class="plot" id="fig-messen"></div>
+  <p>Aus dem gleichen Grund scheinen sich Räder im Film manchmal rückwärts zu drehen. Die Regel lautet: Miss <strong>mehr als doppelt so oft</strong>, wie die schnellste Welle schwingt. Menschen hören höchstens bis etwa 20.000 Hz. Deshalb speichert eine CD 44.100 Messwerte pro Sekunde.</p>
+  <p><strong>Lang genug messen.</strong> Dauert die Aufnahme eine Sekunde, testen wir nur ganze Frequenzen: 1 Hz, 2 Hz, 3 Hz. Ein Ton mit 5,4 Hz passt nicht hinein, denn am Ende der Sekunde ist er mitten in einer Schwingung. Er verteilt sich dann auf mehrere Balken rund um die 5. Nimmst du zehn Sekunden auf, kannst du in Schritten von 0,1 Hz testen, und der Ton bekommt seinen eigenen Balken.</p>
+  <h3>Das Ganze in einem Satz</h3>
+  <p>Wickle die Kurve mit jeder Geschwindigkeit einmal auf und schau, wohin der Schwerpunkt rückt: Sein Abstand verrät dir die Höhe der Welle und seine Richtung ihre Verschiebung.</p>
+  <p class="quellen">Quellen und zum Weiterlesen: Kamrun Nahar, „How The Fast Fourier Transform Actually Works“ (Towards AI, 2026), Wikipedia zur <a href="https://de.wikipedia.org/wiki/Fourier-Transformation">Fourier-Transformation</a> und zur <a href="https://de.wikipedia.org/wiki/Schnelle_Fourier-Transformation">schnellen Fourier-Transformation</a>.</p>
+  <p class="gg-meta">Diese Seite wurde mit Claude erstellt, einer KI von Anthropic.</p>
+</section>
+
 </div>
-
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="signal.js"></script>
+<script src="figures.js"></script>
+<script src="bruno-hero.js"></script>
 <script>
-/* ============================================================
-   Alles unten rechnet echte Kurven aus dem Signal.
-   ============================================================ */
-const TAU = Math.PI*2;
-const SR = 1000, DUR = 1.0, N = Math.round(SR*DUR);
-const t = Array.from({length:N}, (_,n)=> n/SR);
-
-const COMPS = [
-  {f:2, A:1.00, ph:0.0, c:'var(--c2)'},
-  {f:5, A:0.60, ph:1.0, c:'var(--c5)'},
-  {f:9, A:0.35, ph:2.0, c:'var(--c9)'},
-];
-const COMP0 = COMPS.map(c=>({...c})); // defaults for reset
-const comp = (f,A,ph)=> t.map(ti => A*Math.sin(TAU*f*ti + ph));
-const signal = new Array(N).fill(0);
-function rebuildSignal(){
-  for(let i=0;i<N;i++){ let v=0; for(const c of COMPS) v+= c.A*Math.sin(TAU*c.f*t[i]+c.ph); signal[i]=v; }
-}
-rebuildSignal();
-// symmetric, auto-scaled tick set around 0 so louder signals never clip
-function symTicks(max){
-  let m=Math.max(1,Math.ceil(max-1e-9));
-  let step = m<=2?1 : m<=6?2 : Math.ceil(m/3);
-  const ticks=[0];
-  for(let v=step; v<=m+1e-9; v+=step){ ticks.unshift(-v); ticks.push(v); }
-  return {m:ticks[ticks.length-1], ticks};
-}
-const amax = arr => arr.reduce((mx,v)=>Math.max(mx,Math.abs(v)),0);
-
-/* ---------- tiny SVG plotter (real data -> path) ---------- */
-function cssColor(v){ // resolve a var() to a concrete color for fills that need it
-  if(!v.startsWith('var(')) return v;
-  const name=v.slice(4,-1).trim();
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()||v;
-}
-function plot(mount, opts){
-  const W=1000, H=opts.h||300;
-  const m={l:46,r:opts.mr??18,t:16,b:(opts.b??34)+(opts.xLabel?18:0)};
-  const pw=W-m.l-m.r, ph=H-m.t-m.b;
-  const xd=opts.xDomain, yd=opts.yDomain;
-  const X=x=> m.l + (x-xd[0])/(xd[1]-xd[0])*pw;
-  const Y=y=> m.t + (yd[1]-y)/(yd[1]-yd[0])*ph;
-  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${opts.aria||''}">`;
-  // horizontal grid + y labels
-  (opts.yTicks||[]).forEach(v=>{
-    const y=Y(v);
-    s+=`<line class="${v===0?'zero':'grid'}" x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}"/>`;
-    s+=`<text x="${m.l-8}" y="${y+4}" text-anchor="end" font-size="13">${opts.yFmt?opts.yFmt(v):v}</text>`;
-  });
-  // x ticks
-  (opts.xTicks||[]).forEach(v=>{
-    const x=X(v);
-    if(opts.xGrid) s+=`<line class="grid" x1="${x}" y1="${m.t}" x2="${x}" y2="${H-m.b}"/>`;
-    s+=`<text x="${x}" y="${H-m.b+22}" text-anchor="middle" font-size="13">${opts.xFmt?opts.xFmt(v):v}</text>`;
-  });
-  if(opts.xLabel) s+=`<text x="${m.l+pw/2}" y="${H-4}" text-anchor="middle" font-size="12.5">${opts.xLabel}</text>`;
-  // areas (shaded) first
-  (opts.areas||[]).forEach(a=>{
-    const col=cssColor(a.fill);
-    let d=`M ${X(a.data[0][0]).toFixed(1)} ${Y(0).toFixed(1)}`;
-    a.data.forEach(([x,y])=> d+=` L ${X(x).toFixed(1)} ${Y(y).toFixed(1)}`);
-    d+=` L ${X(a.data[a.data.length-1][0]).toFixed(1)} ${Y(0).toFixed(1)} Z`;
-    s+=`<path d="${d}" fill="${col}" stroke="none"/>`;
-  });
-  // series
-  (opts.series||[]).forEach(se=>{
-    const col=cssColor(se.color);
-    let d='M';
-    se.data.forEach(([x,y],i)=> d+=`${i?' L':''} ${X(x).toFixed(1)} ${Y(y).toFixed(1)}`);
-    s+=`<path class="cwave" d="${d}" stroke="${col}" style="stroke-width:${se.w||2.4};${se.dash?`stroke-dasharray:${se.dash}`:''}"/>`;
-    if(se.label){ const lx=se.data[se.labelAt??Math.floor(se.data.length*0.02)];
-      s+=`<text class="lbl" x="${X(lx[0])+6}" y="${Y(lx[1])-8}" fill="${col}">${se.label}</text>`; }
-  });
-  // bars
-  (opts.bars||[]).forEach(b=>{
-    const x=X(b.x), y=Y(b.y), y0=Y(0), bw=opts.barW||10;
-    const col=cssColor(b.color||'var(--accent)');
-    s+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw}" height="${Math.abs(y0-y).toFixed(1)}" rx="3" fill="${col}"/>`;
-    if(b.label) s+=`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="13" fill="${col}" style="font-weight:600">${b.label}</text>`;
-  });
-  s+='</svg>';
-  (typeof mount==='string'?document.getElementById(mount):mount).innerHTML=s;
-}
-const dec = (arr,step)=> arr.filter((_,i)=> i%step===0); // decimate for path density
-const zip = (ys)=> t.map((ti,i)=>[ti,ys[i]]);
-
-/* ---------- CELL 1: knobs ---------- */
-const kAmp=document.getElementById('kAmp'), kFreq=document.getElementById('kFreq'), kPhase=document.getElementById('kPhase');
-function drawKnob(){
-  const A=+kAmp.value, f=+kFreq.value, ph=+kPhase.value;
-  document.getElementById('kAmpV').textContent=A.toFixed(2);
-  document.getElementById('kFreqV').textContent=f;
-  document.getElementById('kPhaseV').textContent=ph.toFixed(2);
-  const y=comp(f,A,ph);
-  plot('knobChart',{h:260, xDomain:[0,1], yDomain:[-1.5,1.5],
-    yTicks:[-1,0,1], xTicks:[0,0.25,0.5,0.75,1], xFmt:v=>v.toFixed(2)+'s',
-    aria:'Eine Sinuswelle mit einstellbarer Amplitude, Frequenz, Phase',
-    series:[{data:dec(zip(y),2), color:'var(--accent)', w:2.6}]});
-}
-[kAmp,kFreq,kPhase].forEach(el=>el.addEventListener('input',drawKnob));
-
-/* ---------- CELL 2: components (editable) ---------- */
-function drawComps(only){
-  COMPS.forEach((c,i)=>{
-    if(only!=null && only!==i) return;
-    const y=comp(c.f,c.A,c.ph);
-    const {m,ticks}=symTicks(Math.max(1, c.A));
-    plot('comp'+i,{h:190, mr:14, b:30, xDomain:[0,1], yDomain:[-m,m],
-      yTicks:ticks, xTicks:[0,0.5,1], xFmt:v=>v.toFixed(1),
-      aria:c.f+' Hz Komponente',
-      series:[{data:dec(zip(y),2), color:c.c, w:2.4}]});
-  });
-}
-const CC=['var(--c2)','var(--c5)','var(--c9)'];
-function updateFormula(){
-  COMPS.forEach((c,i)=>{
-    const ph = c.ph>0.001 ? ' + '+c.ph.toFixed(1) : '';
-    document.getElementById('f'+i).textContent = `${c.A.toFixed(2)}·sin(2π·${c.f}·t${ph})`;
-  });
-}
-function updateCaption(i){
-  const c=COMPS[i];
-  document.getElementById('cap'+i).innerHTML =
-    `<b style="color:${CC[i]}">${c.f} Hz</b> · A=${c.A.toFixed(2)}, φ=${c.ph.toFixed(2)}`;
-}
-function buildCtl(i){
-  const c=COMPS[i];
-  document.getElementById('ctl'+i).innerHTML =
-    `<div class="row"><span>A</span><input type="range" min="0" max="1.4" step="0.05" value="${c.A}" data-i="${i}" data-k="A"><span class="v" id="v${i}A">${c.A.toFixed(2)}</span></div>`+
-    `<div class="row"><span>f</span><input type="range" min="1" max="12" step="1" value="${c.f}" data-i="${i}" data-k="f"><span class="v" id="v${i}f">${c.f} Hz</span></div>`+
-    `<div class="row"><span>φ</span><input type="range" min="0" max="6.28" step="0.05" value="${c.ph}" data-i="${i}" data-k="ph"><span class="v" id="v${i}ph">${c.ph.toFixed(2)}</span></div>`;
-}
-function onCtlInput(inp){
-  const i=+inp.dataset.i, k=inp.dataset.k, val=+inp.value;
-  COMPS[i][k]=val;
-  document.getElementById('v'+i+k).textContent = k==='f' ? val+' Hz' : val.toFixed(2);
-  rebuildSignal();
-  drawComps(i); drawSum(); drawTest(); drawSpec(); updateFormula(); updateCaption(i);
-}
-function wireCtls(){
-  document.querySelectorAll('.compctl input').forEach(inp=>
-    inp.addEventListener('input',()=>onCtlInput(inp)));
-}
-function initComps(){
-  for(let i=0;i<3;i++){ buildCtl(i); updateCaption(i); }
-  wireCtls(); updateFormula();
-}
-document.getElementById('resetSig').addEventListener('click',()=>{
-  COMPS.forEach((c,i)=>{ c.A=COMP0[i].A; c.f=COMP0[i].f; c.ph=COMP0[i].ph; buildCtl(i); updateCaption(i); });
-  wireCtls(); rebuildSignal();
-  drawComps(); drawSum(); drawTest(); drawSpec(); updateFormula();
-});
-
-/* ---------- CELL 3: sum ---------- */
-function drawSum(){
-  const {m,ticks}=symTicks(amax(signal));
-  plot('sumChart',{h:300, xDomain:[0,1], yDomain:[-m,m],
-    yTicks:ticks, xTicks:[0,0.25,0.5,0.75,1], xFmt:v=>v.toFixed(2)+'s', xGrid:false,
-    aria:'Summe der drei Komponenten, die Aufnahme',
-    series:[{data:dec(zip(signal),1), color:'var(--sum)', w:2.2, label:'x(t)', labelAt:8}]});
-}
-
-/* ---------- CELL 4: rhyme test ---------- */
-const tf=document.getElementById('tf');
-function drawTest(){
-  const f=+tf.value;
-  document.getElementById('tfV').textContent=f;
-  // product with sine test wave (visual), running sum (visual)
-  const prod=new Array(N), run=new Array(N); let acc=0;
-  for(let n=0;n<N;n++){ prod[n]=signal[n]*Math.sin(TAU*f*t[n]); acc+=prod[n]; run[n]=acc; }
-  // phase-immune score via sin+cos
-  let re=0, im=0;
-  for(let n=0;n<N;n++){ re+=signal[n]*Math.cos(TAU*f*t[n]); im+=signal[n]*Math.sin(TAU*f*t[n]); }
-  const score=2/N*Math.hypot(re,im);
-  // running sum scaled into view (its final value ~ N/2*amp*cos-ish; scale to [-3,3] band by /N*2)
-  const runScaled=run.map((v,i)=>[t[i], v*2/N]);
-  document.getElementById('scoreV').textContent=score.toFixed(2);
-  const vEl=document.getElementById('verdict');
-  const isIn=score>0.15;
-  vEl.textContent=isIn?'ist drin ✓':'~ nicht drin';
-  vEl.className='verdict '+(isIn?'in':'out');
-  const {m,ticks}=symTicks(Math.max(amax(prod), amax(runScaled.map(p=>p[1]))));
-  plot('prodChart',{h:320, xDomain:[0,1], yDomain:[-m,m],
-    yTicks:ticks, xTicks:[0,0.25,0.5,0.75,1], xFmt:v=>v.toFixed(2)+'s',
-    aria:'Produkt von Signal und Testwelle plus Laufsumme',
-    areas:[{data:dec(zip(prod),1), fill:'var(--shade)'}],
-    series:[
-      {data:dec(zip(prod),1), color:'var(--c5)', w:1.6, label:'Signal × Welle', labelAt:6},
-      {data:dec(runScaled,1), color:'var(--ink)', w:2.8, label:'Laufsumme', labelAt:520},
-    ]});
-}
-tf.addEventListener('input',drawTest);
-document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{ tf.value=ch.dataset.f; drawTest(); }));
-
-/* ---------- CELL 5: real DFT spectrum ---------- */
-function dftMag(maxHz){
-  const bars=[];
-  for(let k=0;k<=maxHz;k++){
-    let re=0, im=0;
-    for(let n=0;n<N;n++){ const a=-TAU*k*n/N; re+=signal[n]*Math.cos(a); im+=signal[n]*Math.sin(a); }
-    bars.push({x:k, y:2/N*Math.hypot(re,im)});
-  }
-  return bars;
-}
-function drawSpec(){
-  const maxHz=14;
-  const fcol={}; COMPS.forEach((c,i)=>{ fcol[c.f]=CC[i]; }); // colour bins at current component freqs
-  const bars=dftMag(maxHz).map(b=>({...b,
-    color: fcol[b.x]||'var(--rule)',
-    label:(Math.abs(b.y)>0.05)?b.y.toFixed(2):null}));
-  plot('specChart',{h:300, barW:16, xDomain:[-0.5,maxHz+0.5], yDomain:[0,1.15],
-    yTicks:[0,0.25,0.5,0.75,1.0], xTicks:Array.from({length:maxHz+1},(_,i)=>i), xFmt:v=>v,
-    xLabel:'Frequenz (Hz)', aria:'Amplitudenspektrum aus echter DFT',
-    bars});
-}
-
-/* ---------- init + theme ---------- */
-function drawAll(){ drawKnob(); drawComps(); drawSum(); drawTest(); drawSpec(); }
-initComps();
-drawAll();
-
-const btn=document.getElementById('themeBtn');
-function apply(mode){ if(mode) document.documentElement.setAttribute('data-theme',mode);
-  else document.documentElement.removeAttribute('data-theme');
-  drawAll(); }
-let stored=null; try{ stored=localStorage.getItem('fourier-theme'); }catch(e){}
-if(stored) apply(stored);
-btn.addEventListener('click',()=>{
-  const cur=document.documentElement.getAttribute('data-theme');
-  const prefDark=matchMedia('(prefers-color-scheme: dark)').matches;
-  const next = cur==='dark'?'light':cur==='light'?'dark':(prefDark?'light':'dark');
-  try{ localStorage.setItem('fourier-theme',next); }catch(e){}
-  apply(next);
-});
+(function () {
+  // jedes Bild einzeln absichern: ein Fehler darf die anderen nicht mitreißen
+  const run = (id, fn) => {
+    const d = document.getElementById(id);
+    try { fn(d); } catch (e) { console.error(id, e); d.textContent = 'Diese Zeichnung konnte nicht geladen werden.'; }
+  };
+  run('bruno', (d) => BrunoHero.mount(d));
+  run('fig-welle', (d) => Figures.wave(d));
+  run('fig-summe', (d) => Figures.sum(d));
+  run('fig-test', (d) => Figures.testPure(d));
+  run('fig-mischung', (d) => Figures.testMix(d));
+  run('fig-verschiebung', (d) => Figures.shift(d));
+  run('fig-wickeln', (d) => Figures.winding(d));
+  run('fig-spektrum', (d) => Figures.spectrum(d));
+  run('fig-ecken', (d) => Figures.square(d));
+  run('fig-messen', (d) => Figures.alias(d));
+})();
 </script>
 </body>
 </html>

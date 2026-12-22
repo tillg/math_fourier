@@ -1,48 +1,54 @@
-# Fourier — ein Poster, das wie ein Notebook wächst
+# Die Fourier-Transformation, erklärt
 
-Ein visuelles Poster, das die Fourier-Transformation erklärt und **Schritt für Schritt wächst**,
-ein bisschen wie ein Jupyter-Notebook: jede Erklärstufe ist eine „Zelle". Grundlage sind der
-Medium-Artikel *„How The Fast Fourier Transform Actually Works"* und der begleitende NotebookLM-Dialog.
+Eine Erklärseite auf Deutsch für neugierige Menschen ohne Mathematikstudium. Wer sie gelesen hat, soll in eigenen Worten sagen können, wie man aus einer wackligen Kurve die Wellen herausliest, aus denen sie besteht. Schwesterseite von [math_riemann](https://github.com/tillg/math_riemann), im selben [Bruno Design](https://tillg.github.io/BrunoDesign/bruno.html).
 
-**Alle Kurven sind echt** — nicht gezeichnet, sondern zur Laufzeit aus der Signalformel gerechnet
-(bis hin zu einer echten DFT im Browser).
+**→ https://tillg.github.io/math_fourier/** (GitHub Pages, aus `index.html` im Branch `main`)
 
-## Live ansehen
+![Vorschau der Seite](assets/poster-preview.png)
 
-**→ https://tillg.github.io/fourier/** (GitHub Pages, ohne Login, direkt im Browser)
+## Ansehen
 
-![Fourier-Poster v1](assets/poster-preview.png)
+`index.html` im Browser öffnen. Es gibt keinen Build-Schritt und nichts zu installieren. Bruno in 3D braucht eine Internetverbindung, weil three.js (r128) von cdnjs geladen wird.
 
-> Interaktiv: alle Komponenten-Regler, die Testfrequenz und der Theme-Umschalter sind bedienbar.
-> (Auch als Claude-Artifact: https://claude.ai/code/artifact/877d1135-2b0c-487a-87db-3b38f9498e85)
+## Aufbau der Seite
 
-## Das Signal
+| Kapitel | Anker | Inhalt |
+|---|---|---|
+| Start | `start` | Bruno wandert über die Summe, dahinter stehen ihre drei Wellen |
+| 1. Eine Welle und ihre drei Einstellungen | `welle` | Höhe, Frequenz, Verschiebung |
+| 2. Drei Wellen werden zu einer Kurve | `summe` | Addieren ist leicht, die Umkehrung ist die Aufgabe |
+| 3. Der Test | `test` | Multiplizieren und Durchschnitt bilden, an einer reinen Welle |
+| 4. Stören die anderen Wellen nicht? | `mischung` | Der Test zerfällt in drei Tests, die fremden ergeben null |
+| 5. Zwei Tests und ein Pfeil | `verschiebung` | Sinus und Kosinus: Länge = Höhe, Richtung = Verschiebung |
+| 6. Dasselbe als Bild: Aufwickeln | `wickeln` | Schwerpunkt der aufgewickelten Kurve, die Formel aus den Büchern |
+| 7. Das Spektrum | `spektrum` | Alle Frequenzen, Rückweg, Wellen ausschalten |
+| 8. Sogar Ecken bestehen aus Wellen | `ecken` | Rechteck aus Sinuswellen, Fourier 1807 |
+| 9. Warum das so schnell geht | `schnell` | Halbieren, FFT |
+| 10. Fourier im Alltag | `alltag` | Anwendungen, oft genug und lang genug messen, Quellen |
+
+## Das Beispielsignal
 
 ```
-x(t) = 1.00·sin(2π·2·t) + 0.60·sin(2π·5·t + 1.0) + 0.35·sin(2π·9·t + 2.0)
-```
-Sample-Rate 1000 Hz, Dauer 1,0 s, N = 1000 — exakt das Beispiel aus Artikel und Dialog.
-
-## Zellen (v1)
-
-1. **Drei Regler** — Amplitude / Frequenz / Phase, an einer echten Sinuskurve, interaktiv.
-2. **Drei Komponenten** — 2 Hz, 5 Hz, 9 Hz als echte Kurven, **je mit eigenen A/f/φ-Reglern**. Änderungen wirken sofort auf Komponente, Summe, Test und Spektrum.
-3. **Die Aufnahme** — die Summe („scary wave"), auto-skaliert.
-4. **„Does it rhyme?"** — Signal × Testwelle, schraffierte Produktfläche, Laufsumme, Score (phasen-immun via sin+cos). Interaktiver Frequenz-Regler.
-5. **Das Spektrum** — echte DFT im Browser; Peaks bei 2/5/9 Hz mit Höhen 1.00 / 0.60 / 0.35.
-
-**Wächst weiter** (noch leere Zellen): Aliasing/Nyquist, Windowing, „warum schnell" (N² vs. N·log N),
-Spektrogramm, Phase & drehender Pfeil, Anwendungen (Shazam, MRT, JPEG, Netzbrummen).
-
-## Lokal ansehen
-
-```bash
-python3 -m http.server 8747   # dann http://localhost:8747/ öffnen
+x(t) = 1 · sin(360° · 2 · t) + 0,6 · sin(360° · 5 · t + 60°) + 0,35 · sin(360° · 9 · t + 120°)
 ```
 
-## Hinweise
+## Dateien
 
-- Repo ist **public** und wird über **GitHub Pages** aus `index.html` (Branch `main`, Root)
-  ausgeliefert: https://tillg.github.io/fourier/ — ohne Login im Browser sichtbar.
-- Die Quell-PDF (34 MB) liegt lokal, ist aber bewusst **nicht** eingecheckt (Größe + Urheberrecht).
-- Entscheidungen & Annahmen: siehe [`DECISIONS.md`](DECISIONS.md).
+- `index.html`: Text, Aufbau und seitenspezifische Stile
+- `signal.js`: die Mathematik (Signal, Test, Rechteck, Rechenschritte)
+- `figures.js`: zeichnet alle Bilder als SVG, gerechnet aus `signal.js`
+- `bruno-hero.js`: Bruno in 3D über der Summenkurve
+- `green-graphite.css`: Kopie des Stylesheets aus dem Bruno Design
+- `test/signal.test.js`: prüft die Mathematik und die Zahlen im Text, Start mit `node --test`
+
+## Schreibregeln
+
+Wie bei `math_riemann`: wenige Zahlen und Knöpfe, an Schulwissen anknüpfen, erst das Beispiel, dann die Regel. Winkel in Grad, Fachbegriffe nur einmal als Zusatz. Griechische Buchstaben außer π stehen nur in der Formel in Kapitel 6.
+
+## Bewusste Vereinfachungen
+
+- Alle Beispiele nutzen ganze Frequenzen in genau einer Sekunde, damit fremde Wellen exakt null ergeben. Kapitel 10 sagt, was sonst passiert.
+- „Durchschnitt mal 2“ gilt nicht für den konstanten Anteil bei 0 Hz. Das Beispiel hat keinen.
+- „Praktisch jede Kurve“ in Kapitel 8 lässt die genauen Bedingungen weg.
+
+Die Quell-PDF liegt lokal, ist aber nicht eingecheckt (Größe und Urheberrecht). Entscheidungen: [`DECISIONS.md`](DECISIONS.md).
